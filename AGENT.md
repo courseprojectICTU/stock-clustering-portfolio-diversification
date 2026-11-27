@@ -1,11 +1,11 @@
 # AGENT.md - Bộ nhớ dự án: Phân nhóm cổ phiếu phục vụ đa dạng hóa danh mục đầu tư
 
-> **Phiên bản:** 1.0  
-> **Cập nhật lần cuối:** 2026-10-27  
+> **Phiên bản:** 2.0  
+> **Cập nhật lần cuối:** 2026-11-27  
 > **Môn học:** Học máy (Machine Learning) - Học kỳ 7  
 > **Quy mô nhóm:** 2 thành viên  
 > **Thời gian thực hiện:** 2 tháng (~8 tuần)  
-> **Trạng thái:** Khởi tạo dự án (Phase 1: Setup & Data Pipeline)
+> **Trạng thái:** Hoàn tất 100% Mốc 2 (Bài kiểm tra số 2) — Sẵn sàng cho Mốc 3 (Notebook 09: Xây dựng Danh mục đầu tư & Backtest Out-of-Sample)
 
 ---
 
@@ -307,6 +307,38 @@ Tuân thủ nghiêm ngặt kỹ năng `ml-best-practices`:
   - Hoàn thiện Báo cáo Tiểu luận LaTeX cho Bài kiểm tra 2 (`Bao_cao_KT2_Nhom_StockClustering.tex`).
   - Chuẩn bị cẩm nang vấn đáp 3 câu hỏi cá nhân (Tiêu chí 8, 9, 10).
   - Triển khai **Notebook `09_portfolio_backtest.ipynb`** (Ứng dụng danh mục Markowitz & Backtest Out-of-Sample 2025–2026).
+
+### Phiên 9 (2026-11-13 – 2026-11-27) - Hoàn thiện Tích hợp Báo cáo KT2 vào Master XeLaTeX, Chuẩn hóa Dàn trang & Đẩy Mã nguồn lên Git
+- **Trạng thái:** Hoàn tất 100% mục tiêu Mốc 2 (Bài kiểm tra số 2). Báo cáo tổng thể tích hợp liên tục vào tệp XeLaTeX duy nhất, xuất bản PDF đạt tiêu chuẩn in ấn (0 lỗi Overfull hbox/vbox, 0 trang trắng thừa), đồng bộ mã nguồn lên Git.
+- **Những việc đã làm:**
+  1. **Chuẩn hóa đường dẫn tương đối và môi trường thực thi trên IDE:**
+     - Thiết lập cơ chế tự động định vị `PROJECT_ROOT` chuẩn mực cho cả 8 notebooks (`01` đến `08`), giải quyết triệt để lỗi `FileNotFoundError` khi chạy tương tác trong các môi trường IDE (Cursor, VS Code, Antigravity) do working directory bị trỏ nhầm vào thư mục con `notebooks/`.
+     - Chạy kiểm thử xác nhận notebook `08_stability_and_sector.ipynb` và các notebook tiền nhiệm thực thi trơn tru, không phát sinh lỗi.
+  2. **Tổng hợp nội dung Báo cáo Kiểm tra số 2 vào Báo cáo Master:**
+     - Tuân thủ chiến lược cấu trúc tài liệu của giảng viên: duy trì một tệp báo cáo duy nhất tích lũy qua các mốc kiểm tra [`docs/report/Bao_cao_KT1_Nhom_StockClustering.tex`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/docs/report/Bao_cao_KT1_Nhom_StockClustering.tex).
+     - Giữ nguyên toàn bộ nội dung Mốc 1 (Chương 1, 2, 3), bổ sung trọn vẹn nội dung Mốc 2:
+       - **Chương 4:** Thực nghiệm phân cụm và so sánh đối chứng mô hình (đối chứng 3 thuật toán phân cụm: Flat K-Means vs Top-Down Bisecting/DIANA vs Bottom-Up Agglomerative; chứng minh toán học đẳng thức mặt cầu $\mathbb{S}^{T-1}$; đánh giá 4 tiêu chí liên kết; quét $K \in [3, 15]$ theo hàm điểm tổng hợp đa mục tiêu Composite Score chốt $K^*=10$; kiểm định Block Sub-sampling 30 lần với 2 Baseline; phân tích mẫu ranh giới Silhouette âm).
+       - **Chương 5:** Đánh giá độ ổn định liên pha và đối chiếu phân ngành ICB (độ ổn định thời gian qua ma trận ARI 3 chu kỳ; bóc tách 3 hình thái cụm: thuần ngành, cụm liên ngành High-Beta chu kỳ thanh khoản, cụm phòng thủ điều tiết).
+       - **Bảng tự đánh giá 10 tiêu chí chấm điểm của Bài kiểm tra số 2.**
+       - **Cập nhật danh mục dùng chung:** Danh mục hình ảnh (thêm 8 hình), Danh mục bảng (thêm 4 bảng), Danh mục từ viết tắt (bổ sung thuật ngữ RMT, UPGMA, ESS, ICB, NMI, HRP, CVaR...), Tài liệu tham khảo, Phụ lục A (danh mục mã nguồn 8 notebooks), Phụ lục B (nhật ký đóng góp chi tiết tuần 1 đến tuần 6).
+  3. **Khắc phục lỗi căn lề, dàn trang và loại bỏ hoàn toàn các trang trắng thừa:**
+     - Chuẩn hóa Danh mục từ viết tắt bằng bảng động `xltabular`, giữ nguyên cỡ chữ 13pt Times New Roman chuẩn mực, ngắt trang tự nhiên và khử hoàn toàn trang trắng phân tách trước đó.
+     - Khắc phục triệt để lỗi tràn lề (`Overfull \hbox` giảm từ hàng chục cảnh báo về đúng **0**) tại toàn bộ các bảng, công thức toán và code listing từ Chương 4 trở đi.
+     - Xử lý triệt để trang trắng rỗng trước Phụ lục B: Thu gọn độ giãn hàng `\arraystretch{1.02}`, độ giãn dòng `\setstretch{1.0}`, khoảng cách chèn bảng `\intextsep{6pt}` của Bảng B.1, giúp tiêu đề Phụ lục B và trọn vẹn bảng vừa khít trên đúng 1 trang (Trang 57). Báo cáo đạt chuẩn `Overfull \vbox = 0`.
+     - Chuẩn hóa chữ thường trong Mục lục: *"so sánh"* tại Chương 4 và *"và đối chiếu"* tại Chương 5.
+     - Rà soát toàn bộ văn bản, thay thế triệt để các cụm từ *"trường phái phân cụm"* bằng *"thuật toán phân cụm"*.
+  4. **Xuất bản ấn phẩm PDF hoàn chỉnh:**
+     - Biên dịch thành công với XeLaTeX: [`docs/report/Bao_cao_KT1_Nhom_StockClustering.pdf`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/docs/report/Bao_cao_KT1_Nhom_StockClustering.pdf) (70 trang PDF gồm phần số La Mã đầu tài liệu và 57 trang nội dung chính, 0 trang rỗng thừa).
+  5. **Đồng bộ hóa Git & Push Remote:**
+     - Tạo commit `f1b5203`: `feat: hoan thien thuc nghiem phan cum moc 2, tich hop bao cao KT2 vao master XeLaTeX va chuan hoa trinh bay`.
+     - Đẩy toàn bộ 52 tệp (3 notebook mới, các bảng CSV kết quả cụm, biểu đồ độ phân giải cao, mã nguồn và tệp PDF báo cáo) lên remote repository GitHub (`origin/main`).
+- **Kế hoạch cho bước tiếp theo (Mốc 3 - Bài kiểm tra số 3 & Đồ án hoàn thiện):**
+  - **Triển khai Notebook `09_portfolio_backtest.ipynb`:**
+    1. Thiết lập các chiến lược phân bổ danh mục đầu tư đa dạng hóa dựa trên 10 cụm máy học (chọn 1 đại diện/cụm theo tiêu chí Min-Variance hoặc Max-Sharpe, phân bổ tỷ trọng Equal-Weighted và Inverse-Volatility / Hierarchical Risk Parity - HRP).
+    2. Thiết lập các danh mục cơ sở (Baseline Portfolios): Toàn thị trường VN100 trọng số đều, Danh mục chọn ngẫu nhiên Monte Carlo ($N=1.000$ danh mục).
+    3. Thực hiện Backtest ngoài mẫu (Out-of-Sample) trên tập Test 2025–2026 (447 phiên) hoàn toàn độc lập: đo lường Cumulative Return, Annualized Return, Annualized Volatility, Sharpe Ratio, Maximum Drawdown (MDD).
+  - Tích hợp nội dung Mốc 3 (Chương 6: Ứng dụng xây dựng danh mục đầu tư đa dạng hóa & Backtest Out-of-Sample) vào báo cáo Master để hình thành Báo cáo Tổng kết Hoàn chỉnh môn học.
+
 
 
 
