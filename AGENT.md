@@ -385,6 +385,19 @@ Tuân thủ nghiêm ngặt kỹ năng `ml-best-practices`:
      - Tách cấu trúc mô-đun theo Mục lục tại [`docs/report/`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/docs/report): [`main.tex`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/docs/report/main.tex) + [`preamble.tex`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/docs/report/preamble.tex) + `frontmatter/` (6 tệp) + `chapters/` (7 tệp) + `backmatter/` (4 tệp sau khi gỡ bỏ `BẢNG TỰ ĐÁNH GIÁ THEO TIÊU CHÍ CHẤM`).
      - Biên dịch XeLaTeX 2 lượt `main.tex` -> [`main.pdf`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/docs/report/main.pdf): **78 trang PDF**, `Overfull \hbox = 0`, `Overfull \vbox = 0`, `0` lỗi biên dịch, `0` tham chiếu thiếu, `0` trang trắng thừa.
 
+### Phiên 12 (2026-12-07) - Mở rộng Học tổ hợp Voting / Consensus Clustering trên nhánh `feat/voting-consensus-clustering`
+- **Trạng thái:** Hoàn tất tích hợp **Heterogeneous Voting / Consensus Clustering** (theo Bài 9: Học tổ hợp) vào Notebook 09 và Báo cáo LaTeX Chương 6 trên nhánh tách riêng `feat/voting-consensus-clustering` (giữ nguyên nhánh `main` tại commit `238221d`).
+- **Những việc đã làm:**
+  1. **Quản lý nhánh Git an toàn:** Commit toàn bộ trạng thái hoàn chỉnh Phiên 10–11 lên nhánh `main` (`238221d`), sau đó tạo và chuyển sang nhánh mới `feat/voting-consensus-clustering`.
+  2. **Triển khai Voting / Consensus Clustering đa mô hình (`scripts/create_nb09.py` & `notebooks/09_portfolio_backtest.ipynb`):**
+     - Kết hợp $M = 5$ thuật toán cơ sở khác loại thuộc 4 họ (`Ward`, `Complete`, `KMeans PCA 5D`, `GMM PCA 5D`, `Spectral Clustering`) bằng:
+       - *Hungarian Hard Voting* (`Voting_Hard_Unif`, `Voting_Hard_Wgt`) dùng `scipy.optimize.linear_sum_assignment`.
+       - *Co-association Consensus Clustering* (`Voting_Cons_Unif`, `Voting_Cons_Wgt`) với trọng số đều hoặc trọng số nội tại $\Delta_{\text{in-fold}}$.
+     - Mở rộng Grid Search lên `126` cấu hình (`86` cấu hình khả thi `k_eff == K`, `0 Singleton`, `MaxShare <= 50%`) và Ablation Study lên `11` mô hình.
+     - Xuất biểu đồ mới [`09_voting_consensus_matrix.png`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/reports/figures/09_voting_consensus_matrix.png) (đồng bộ sang [`hinh_voting_consensus_matrix.png`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/docs/report/images/hinh_voting_consensus_matrix.png)): ARI đa dạng giữa 5 mô hình cơ sở đạt `0.4585 ± 0.1253`.
+     - Kết quả đối chứng: Trên Train CV tại $K=10$, `Voting_Cons` đạt `Composite CV` cao nhất (`0.6171` Raw / `0.5882` LW), và `Hard Vote Unif (LW, K=10)` đạt `Test Delta = +0.1229` cao nhất nhóm $K=10$ không Singleton, đạt Out-of-Sample `+19.47%` (`Sharpe = 0.279`, vượt VN100 `+9.28%` và Baseline `+11.33%`), nhưng vẫn thấp hơn Bagging đồng nhất `Consensus Ward (Ledoit–Wolf, K=10)` (`+33.07%`, `Sharpe = 0.610`) do ảnh hưởng từ `GMM`/`Spectral`.
+  3. **Cập nhật & Kiểm định Báo cáo LaTeX (`docs/report/`):** Cập nhật Chương 6, Mở đầu, Kết luận, Tài liệu tham khảo (`fred2005`), Phụ lục B; kiểm tra văn phong `kiem_tra.py` và biên dịch lại `main.pdf`.
+
 
 
 

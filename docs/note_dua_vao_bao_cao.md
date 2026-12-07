@@ -511,7 +511,7 @@ Giải pháp này đảm bảo tính khả chuyển tuyệt đối: notebook có
 | Hạn chế của mô hình Mốc 2 (`Ward Raw K=10`) | Bằng chứng định lượng từ Chương 4–5 | Giải pháp cải tiến đề xuất & Cơ sở lý thuyết |
 | :--- | :--- | :--- |
 | **1. Nhiễu ma trận tương quan mẫu & mẫu ranh giới yếu** | Với $Q = T/N = 7.54$, $\kappa(\mathbf{R}_{\text{raw}}) = 572.45$; `Silhouette = 0.0296` và có các mã ranh giới $s(i) < 0$ (`TCB -0.1421`, `SBT -0.1233`, `CTD -0.1132`, `VCB -0.1123`). | **Khử nhiễu phổ RMT Marchenko–Pastur (Laloux et al., 1999)** & **Co rút Ledoit–Wolf Shrinkage (2004)** trước khi tính khoảng cách Mantegna. |
-| **2. Biến động phân hoạch nhánh cao & CCC thấp** | `Ward CCC = 0.3615` (so với `Average = 0.9046`), `Block Sub-sampling ARI = 0.6138 ± 0.1129` (15 khối CV) / `0.6914 ± 0.1215` (30 mẫu Mốc 2). | **Tổ hợp Consensus Ward Clustering (Bagging Hierarchical trên ma trận đồng xuất hiện)** qua $B=30$ khối thời gian; đối chứng thêm với **Spectral Clustering** và **GMM (PCA 5D)**. |
+| **2. Biến động phân hoạch nhánh cao & CCC thấp** | `Ward CCC = 0.3615` (so với `Average = 0.9046`), `Block Sub-sampling ARI = 0.6138 ± 0.1129` (15 khối CV) / `0.6914 ± 0.1215` (30 mẫu Mốc 2). | **Tổ hợp Consensus Ward Clustering (Bagging Hierarchical)** qua $B=30$ khối thời gian & **Heterogeneous Voting / Consensus Clustering** (kết hợp 5 mô hình khác loại: *Ward, Complete, KMeans PCA 5D, GMM PCA 5D, Spectral*); đối chứng thêm với **Spectral** và **GMM** đơn lẻ. |
 | **3. Chưa kiểm chứng tổng quát hóa & chiến lược chọn đại diện ngoài mẫu** | Chưa đo $\Delta_{\text{test}}$ và hiệu quả danh mục thực tế trên 447 phiên Test (2025–2026). | Đánh giá tổng quát hóa cấu trúc $\Delta_{\text{train}}$ vs $\Delta_{\text{test}}$ và đối chứng chiến lược chọn đại diện (`MaxSharpe`, `MinVol`, `Medoid`) + tỷ trọng (`EW`, `InvVol`, `MinVar`, `HRP-98`). |
 
 ### 17.2. Cải tiến dữ liệu ma trận tương quan (TC 3)
@@ -522,8 +522,9 @@ Giải pháp này đảm bảo tính khả chuyển tuyệt đối: notebook có
   - `Ward RMT-MP (K=10)` cải thiện `Silhouette` từ `0.0296` $\to$ `0.0349` trên cùng hệ quy chiếu `dist_raw`, nhưng do cắt phẳng 94 trị riêng nhiễu nên làm bật **3 cụm đơn lẻ (`Singleton`)** ở $K=10$.
 
 ### 17.3. Grid Search trên Train CV (15 khối Block Sub-sampling) & Ablation Study (TC 4, 5, 6)
-- **Không gian tìm kiếm:** `corr_mode` $\in \{\text{Raw}, \text{Ledoit–Wolf}, \text{RMT-MP}\}$ $\times$ `algorithm` $\in \{\text{Ward}, \text{Consensus Ward}\}$ $\times$ $K \in [6, 12]$ (42 cấu hình; 31 cấu hình thỏa điều kiện khả thi `0 Singleton` & `MaxShare <= 50%`).
-- **Quán quân điểm tổng hợp CV (`Composite CV = 0.9209`):** `Consensus Ward (RMT-MP, K=7)` với `cv_sil = 0.0413`, `cv_delta = +0.1602`, `cv_ari = 0.7138 ± 0.1021`, `0 Singleton`.
+- **Không gian tìm kiếm:** `corr_mode` $\in \{\text{Raw}, \text{Ledoit–Wolf}, \text{RMT-MP}\}$ $\times$ `algorithm` $\in \{\text{Ward}, \text{Consensus Ward}, \text{Voting\_Hard\_Unif}, \text{Voting\_Hard\_Wgt}, \text{Voting\_Cons\_Unif}, \text{Voting\_Cons\_Wgt}\}$ $\times$ $K \in [6, 12]$ (126 cấu hình; 86 cấu hình thỏa điều kiện khả thi `k_eff == K`, `0 Singleton` & `MaxShare <= 50%`).
+- **Quán quân điểm tổng hợp CV (`Composite CV = 0.8642`):** `Consensus Ward (RMT-MP, K=7)` với `cv_sil = 0.0413`, `cv_delta = +0.1602`, `cv_ari = 0.7138 ± 0.1021`, `0 Singleton`.
+- **Đa dạng 5 mô hình cơ sở (Ledoit–Wolf, K=10):** ARI cặp đôi trung bình đạt `0.4585 ± 0.1253`; trọng số $\Delta$ nội tại lần lượt là `GMM_5D` (`22.71%`), `Complete` (`21.11%`), `Ward` (`20.38%`), `KMeans_5D` (`18.74%`), `Spectral` (`17.06%`).
 
 | Mô hình trong Ablation Study | $K$ | Singleton | `CV Sil` (Mean ± Std) | `CV Delta` (Mean ± Std) | `CV ARI` (Mean ± Std) | `Test Sil` | `Test Delta` |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -533,8 +534,11 @@ Giải pháp này đảm bảo tính khả chuyển tuyệt đối: notebook có
 | **4. + Dữ liệu RMT-MP: Ward** | 10 | **3** | $0.0386 \pm 0.0080$ | $0.1668 \pm 0.0090$ | $0.6557 \pm 0.1107$ | $0.0179$ | $0.1271$ |
 | **5. + Thuật toán mới: GMM (PCA 5D)** | 10 | 0 | $0.0207 \pm 0.0080$ | $0.1379 \pm 0.0173$ | $0.5662 \pm 0.0796$ | $-0.0104$ | $0.1042$ |
 | **6. + Thuật toán mới: Spectral (RMT-MP)** | 10 | **6** | $0.0453 \pm 0.0035$ | $0.1495 \pm 0.0132$ | $0.8573 \pm 0.1300$ | **$-0.0513$** | $0.0849$ |
-| **7. + Tổ hợp: Consensus Ward (Ledoit–Wolf)** | 10 | **0** | $0.0199 \pm 0.0066$ | $0.1437 \pm 0.0099$ | $0.6245 \pm 0.1322$ | $0.0114$ | $0.1142$ |
-| **8. Quán quân CV: Consensus Ward (RMT-MP)** | 7 | **0** | $\mathbf{0.0413 \pm 0.0091}$ | $\mathbf{0.1602 \pm 0.0182}$ | $\mathbf{0.7138 \pm 0.1021}$ | $0.0014$ | $0.1103$ |
+| **7. + Voting đa mô hình: Hard Vote Unif (LW)** | 10 | **0** | $0.0244 \pm 0.0065$ | $0.1488 \pm 0.0132$ | $0.6259 \pm 0.1297$ | $0.0111$ | **$0.1229$** |
+| **8. + Voting đa mô hình: Cons. Vote Unif (LW)** | 10 | **0** | $0.0248 \pm 0.0044$ | $0.1528 \pm 0.0141$ | $0.6277 \pm 0.1184$ | $0.0081$ | $0.1038$ |
+| **9. + Voting đa mô hình: Cons. Vote Wgt (LW)** | 10 | **0** | $0.0258 \pm 0.0092$ | $0.1548 \pm 0.0169$ | $0.5937 \pm 0.0950$ | $0.0077$ | $0.0987$ |
+| **10. + Bagging: Consensus Ward (Ledoit–Wolf)** | 10 | **0** | $0.0199 \pm 0.0066$ | $0.1437 \pm 0.0099$ | $0.6245 \pm 0.1322$ | $0.0114$ | $0.1142$ |
+| **11. Quán quân CV: Consensus Ward (RMT-MP)** | 7 | **0** | $\mathbf{0.0413 \pm 0.0091}$ | $\mathbf{0.1602 \pm 0.0182}$ | $\mathbf{0.7138 \pm 0.1021}$ | $0.0014$ | $0.1103$ |
 
 ### 17.4. Tổng quát hóa & Backtest Out-of-Sample (447 phiên Test: 2025–2026) (TC 7 & TC 8)
 
@@ -549,6 +553,10 @@ Giải pháp này đảm bảo tính khả chuyển tuyệt đối: notebook có
 | **Mốc 2: Ward Raw ($K=10$) [Medoid+EW]** | $+24.99\%$ | $+13.40\%$ | $22.01\%$ | $0.404$ | $-21.57\%$ |
 | **Mốc 2: Ward Raw ($K=10$) [Medoid+InvVol]** | $+29.10\%$ | $+15.49\%$ | $21.26\%$ | $0.517$ | $-18.83\%$ |
 | **Mốc 2: Ward Raw ($K=10$) [Medoid+MinVar]** | $+30.23\%$ | $+16.05\%$ | $20.80\%$ | $0.556$ | $-15.89\%$ |
+| **Mốc 3 Voting: Hard Vote LW ($K=10$) [Medoid+EW]** | $+19.91\%$ | $+10.78\%$ | $22.83\%$ | $0.275$ | $-22.57\%$ |
+| **Mốc 3 Voting: Hard Vote LW ($K=10$) [Medoid+InvVol]** | $+19.47\%$ | $+10.55\%$ | $21.72\%$ | $0.279$ | $-20.91\%$ |
+| **Mốc 3 Voting: Cons. Vote Unif LW ($K=10$) [Medoid+InvVol]** | $+17.40\%$ | $+9.46\%$ | $22.36\%$ | $0.222$ | $-20.15\%$ |
+| **Mốc 3 Voting: Cons. Vote Wgt LW ($K=10$) [Medoid+InvVol]** | $+6.72\%$ | $+3.73\%$ | $21.52\%$ | $-0.036$ | $-20.54\%$ |
 | **Mốc 3 CV#1: Consensus RMT-MP ($K=7$) [Medoid+MinVar]** | $+18.88\%$ | $+10.24\%$ | $20.98\%$ | $0.274$ | $-24.16\%$ |
 | **Mốc 3: Consensus LW ($K=10$) [MaxSharpe+EW]** | $-24.16\%$ | $-14.44\%$ | $17.47\%$ | $-1.084$ | $-35.66\%$ |
 | **Mốc 3: Consensus LW ($K=10$) [Medoid+EW]** | $+29.84\%$ | $+15.86\%$ | $21.92\%$ | $0.518$ | $-19.03\%$ |
@@ -559,7 +567,7 @@ Giải pháp này đảm bảo tính khả chuyển tuyệt đối: notebook có
   - `MBB` ($11.96\%$), `VHM` ($11.59\%$), `TMS` ($10.00\%$), `VNM` ($16.67\%$), `VCI` ($7.38\%$), `NVL` ($8.33\%$), `GVR` ($7.99\%$), `MWG` ($9.89\%$), `DCM` ($8.07\%$), `PC1` ($8.14\%$).
 - **Luận giải lựa chọn mô hình cuối (TC 9):** Dù `Consensus Ward (RMT-MP, K=7)` đứng #1 trên điểm hình học CV (`0.9209`), $K=7$ gộp tới 30 mã vào 1 cụm lớn nên làm giảm độ phân giải đa dạng hóa ngoài mẫu (`+18.88%`, `Sharpe = 0.274`). Mô hình **`Consensus Ward (Ledoit–Wolf, K=10) + Medoid`** giữ được **`0 Singleton`**, tránh bẫy *Mean-Reversion* của `MaxSharpe` và đạt hiệu quả đầu tư cao nhất trên tập Test (`+33.07%`, `Sharpe = 0.610` với `InvVol`; hoặc `MDD = -15.99%` thấp nhất với `MinVar`).
 - **Biểu đồ & Artifacts xuất bản:**
-  - Hình ảnh (trong `reports/figures/` & `docs/report/images/`): `hinh_rmt_eigenvalues_and_errors.png`, `hinh_cv_grid_search_ablation.png`, `hinh_generalization_train_vs_test.png`, `hinh_out_of_sample_backtest.png`.
+  - Hình ảnh (trong `reports/figures/` & `docs/report/images/`): `hinh_rmt_eigenvalues_and_errors.png`, `hinh_cv_grid_search_ablation.png`, `hinh_voting_consensus_matrix.png`, `hinh_generalization_train_vs_test.png`, `hinh_out_of_sample_backtest.png`.
   - Dữ liệu: `data/processed/train/nb09_grid_search_cv.csv`, `data/processed/train/nb09_ablation_cv.csv`, `data/processed/test/nb09_backtest_metrics.csv`, `data/processed/test/nb09_summary.json`.
 
 

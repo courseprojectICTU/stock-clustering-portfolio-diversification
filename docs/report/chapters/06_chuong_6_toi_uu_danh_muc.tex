@@ -27,7 +27,7 @@ Dựa trên ba hạn chế đã chỉ ra, nhóm thiết lập ba nhóm giải ph
     \hline
     \rowcolor{black!8}\textbf{Hạn chế mô hình Mốc 2} & \textbf{Giải pháp cải tiến đề xuất} & \textbf{Cơ sở lý thuyết và kỳ vọng tác động} \\ \hline
     Nhiễu ma trận tương quan mẫu ($\kappa = 572.45$) và 46 mã Silhouette âm & \textbf{Giải pháp 1 (Cải tiến dữ liệu):} Khử nhiễu phổ trị riêng RMT Marchenko--Pastur và co rút Ledoit--Wolf Shrinkage & Theo Laloux và cộng sự \cite{laloux1999} cùng Ledoit và Wolf \cite{ledoit2004}, lọc bỏ các trị riêng nằm trong dải nhiễu hoặc co rút ma trận hiệp phương sai về tâm chuẩn giúp giảm $\kappa$, làm mượt khoảng cách biên và tăng độ ổn định phân cụm. \\ \hline
-    Biến động phân hoạch nhánh cao của Ward đơn lẻ ($\text{ARI} = 0.6138$) & \textbf{Giải pháp 2 (Thuật toán tổ hợp \& thuật toán mới):} Tổ hợp Consensus Ward (Bagging Hierarchical) và đối chứng Spectral, GMM & Lấy trung bình ma trận đồng xuất hiện (Co-association Matrix) qua $B=30$ khối thời gian giúp triệt tiêu nhiễu cục bộ ở các nhánh cao, đồng thời kiểm tra khả năng tách cụm phi lồi bằng Spectral Clustering \cite{vonluxburg2007} và phân cụm mềm bằng GMM. \\ \hline
+    Biến động phân hoạch nhánh cao của Ward đơn lẻ ($\text{ARI} = 0.6138$) & \textbf{Giải pháp 2 (Thuật toán tổ hợp \& thuật toán mới):} Tổ hợp Consensus Ward (Bagging), tổ hợp đa mô hình Voting / Consensus Clustering, Spectral và GMM & Lấy trung bình ma trận đồng xuất hiện qua $B=30$ khối thời gian giúp triệt tiêu nhiễu cục bộ ở các nhánh cao, đồng thời kết hợp 5 thuật toán khác loại qua bỏ phiếu đa số (Hard Voting) và ma trận đồng thuận (Co-association Voting) bên cạnh phép đối chứng Spectral \cite{vonluxburg2007} và GMM. \\ \hline
     Chưa tối ưu siêu tham số có hệ thống và chưa kiểm chứng ngoài mẫu & \textbf{Giải pháp 3 (Tối ưu CV \& Kiểm thử Test):} Grid Search trên 15 khối Train CV và đánh giá Backtest 2025--2026 & Tìm kiếm không gian siêu tham số hoàn toàn trên tập Train CV để chống rò rỉ dữ liệu \cite{lopezdeprado2018}, sau đó đóng băng danh mục chọn bằng tâm hình học Medoid để đánh giá tổng quát hóa và tỷ số Sharpe trên tập Test \cite{lopezdeprado2016}. \\ \hline
   \end{tabularx}
 \end{table}
@@ -63,19 +63,24 @@ Hình~\ref{fig:rmt_eigenvalues_and_errors} minh họa phân bố phổ trị ri�
 \section{Thử nghiệm thuật toán mới và tối ưu hóa siêu tham số trên Train CV}
 \label{sec:thu_nghiem_grid_search}
 
-Để khắc phục nhược điểm biến động nhánh cao của Ward đơn lẻ, nhóm thử nghiệm ba hướng thuật toán bổ sung trên tập Train:
+Để khắc phục nhược điểm biến động nhánh cao của Ward đơn lẻ, nhóm thử nghiệm bốn hướng thuật toán bổ sung trên tập Train:
 \begin{enumerate}
-  \item \textbf{Consensus Ward Clustering (Bagging Hierarchical):} Sinh $B = 30$ khối thời gian con với mỗi khối gồm $80\%$ số phiên liên tiếp trên tập Train và cố định \texttt{random\_state = 42}. Nhóm chạy Ward Linkage trên từng khối để tạo ma trận đồng xuất hiện:
+  \item \textbf{Consensus Ward Clustering (Bagging đồng nhất):} Sinh $B = 30$ khối thời gian con với mỗi khối gồm $80\%$ số phiên liên tiếp trên tập Train và cố định \texttt{random\_state = 42}. Nhóm chạy Ward Linkage trên từng khối để tạo ma trận đồng xuất hiện:
   \begin{equation}
     S_{ij} = \frac{1}{B}\sum_{b=1}^B \mathbb{I}(c_i^{(b)} = c_j^{(b)})
     \label{eq:coassoc}
   \end{equation}
   Sau đó, ma trận này được chuyển về khoảng cách đồng thuận $d_{\text{cons}}(i, j) = \sqrt{1 - S_{ij}}$ và gom cụm cuối cùng bằng Average Linkage.
+  \item \textbf{Voting và Consensus Clustering đa mô hình (Tổ hợp khác loại):} Dựa trên nguyên lý học tổ hợp Voting, nhóm kết hợp $M = 5$ thuật toán cơ sở thuộc bốn họ phân cụm khác nhau gồm \texttt{Ward Linkage}, \texttt{Complete Linkage}, \texttt{K-Means (PCA 5D)}, \texttt{GMM (PCA 5D)} và \texttt{Spectral Clustering}. Do nhãn cụm không có thứ tự cố định giữa các thuật toán, nhóm triển khai hai cơ chế tổng hợp:
+  \begin{itemize}
+    \item \textit{Hard Voting (Bỏ phiếu nhãn theo thuật toán Hungarian):} Ánh xạ hoán vị nhãn của từng mô hình thành phần về hệ quy chiếu của Ward bằng bài toán ghép cặp cực đại (\texttt{linear\_sum\_assignment}), sau đó bỏ phiếu đa số không trọng số (\texttt{Voting\_Hard\_Unif}) và có trọng số nội tại theo độ tách biệt tương quan $\Delta$ (\texttt{Voting\_Hard\_Wgt}).
+    \item \textit{Co-association Consensus Voting:} Tổng hợp ma trận đồng xuất hiện có trọng số $S_{ij}^{\text{vote}} = \sum_{m=1}^{M} w_m \mathbb{I}(c_i^{(m)} = c_j^{(m)})$ với hai biến thể trọng số đều $w_m = 1/5$ (\texttt{Voting\_Cons\_Unif}) và trọng số tỷ lệ thuận theo $\Delta$ nội tại trên khối dữ liệu đang xét (\texttt{Voting\_Cons\_Wgt}), rồi chuyển về khoảng cách đồng thuận để gom cụm bằng Average Linkage \cite{fred2005}.
+  \end{itemize}
   \item \textbf{Spectral Clustering:} Xây dựng ma trận ái lực Gaussian $A_{ij} = \exp(-d_{ij}^2 / (2\sigma^2))$ với $\sigma$ là trung vị khoảng cách Mantegna trên tập Train, rồi phân cụm bằng cắt đồ thị chuẩn hóa.
   \item \textbf{Gaussian Mixture Models (GMM):} Mô hình hóa phân phối hỗn hợp đa biến với ma trận hiệp phương sai đầy đủ (\texttt{full}) trên không gian giảm chiều PCA 5D nhằm cho phép gán xác suất mềm cho các cổ phiếu vùng biên.
 \end{enumerate}
 
-Nhằm tuân thủ nguyên tắc chống rò rỉ dữ liệu, nhóm thực hiện \textbf{Grid Search trên 15 khối kiểm định chéo (Block Sub-sampling CV)} hoàn toàn bên trong tập Train (2022--2024). Không gian tìm kiếm gồm 42 cấu hình: 3 phương pháp ước lượng tương quan ($\{\text{Raw}, \text{Ledoit--Wolf}, \text{RMT-MP}\}$) $\times$ 2 thuật toán ($\{\text{Ward}, \text{Consensus Ward}\}$) $\times$ 7 mức số cụm $K \in \{6, 7, \dots, 12\}$. Bộ lọc khả thi vẫn giữ chặt hai điều kiện không có cụm đơn lẻ ($0$ Singleton) và tỷ lệ cụm lớn nhất $\text{MaxShare} \le 50\%$. Có 31/42 cấu hình vượt qua bộ lọc này, được chấm bằng hàm điểm tổng hợp CV:
+Nhằm tuân thủ nguyên tắc chống rò rỉ dữ liệu, nhóm thực hiện \textbf{Grid Search trên 15 khối kiểm định chéo (Block Sub-sampling CV)} hoàn toàn bên trong tập Train (2022--2024). Không gian tìm kiếm gồm 126 cấu hình từ 3 phương pháp ước lượng tương quan (\path{Raw}, \path{Ledoit--Wolf}, \path{RMT-MP}), 6 thuật toán (\path{Ward}, \path{Consensus Ward}, \path{Voting_Hard_Unif}, \path{Voting_Hard_Wgt}, \path{Voting_Cons_Unif}, \path{Voting_Cons_Wgt}) và 7 mức số cụm $K \in \{6, 7, \dots, 12\}$. Bộ lọc khả thi giữ chặt ba điều kiện gồm giữ đủ đúng số cụm yêu cầu ($k_{\text{eff}} = K$), không có cụm đơn lẻ ($0$ Singleton) và tỷ lệ cụm lớn nhất $\text{MaxShare} \le 50\%$. Có 86/126 cấu hình vượt qua bộ lọc này, được chấm bằng hàm điểm tổng hợp CV:
 \begin{align}
   \text{Composite}_{\text{CV}} = &\; 0.30\,\text{Norm}(\overline{\Delta}_{\text{CV}}) + 0.30\,\text{Norm}(\overline{\text{ARI}}_{\text{CV}}) \notag \\
   &+ 0.25\,\text{Norm}(\overline{\text{Sil}}_{\text{CV}}) + 0.15\,\text{Norm}(\text{Entropy}_{\text{norm}})
@@ -87,39 +92,61 @@ Bảng~\ref{tab:grid_search_cv} trình bày 5 cấu hình đạt điểm tổng 
 \begin{table}[H]
   \centering
   \footnotesize
-  \setlength{\tabcolsep}{2.5pt}
+  \setlength{\tabcolsep}{2.2pt}
   \renewcommand{\arraystretch}{1.18}
-  \caption{Kết quả Grid Search tối ưu siêu tham số trên 15 khối Train CV (chỉ tính các cấu hình khả thi 0 Singleton)}
+  \caption{Kết quả Grid Search tối ưu siêu tham số trên 15 khối Train CV (lọc 86 cấu hình khả thi 0 Singleton và đủ $K$ cụm)}
   \label{tab:grid_search_cv}
-  \begin{tabularx}{\textwidth}{|p{1.85cm}|p{2.25cm}|>{\centering\arraybackslash}p{0.5cm}|>{\centering\arraybackslash}p{1.68cm}|>{\centering\arraybackslash}p{1.4cm}|>{\centering\arraybackslash}p{1.4cm}|>{\centering\arraybackslash}p{1.4cm}|X|}
+  \begin{tabularx}{\textwidth}{|p{1.78cm}|p{2.78cm}|>{\centering\arraybackslash}p{0.46cm}|>{\centering\arraybackslash}p{1.42cm}|>{\centering\arraybackslash}p{1.22cm}|>{\centering\arraybackslash}p{1.22cm}|>{\centering\arraybackslash}p{1.22cm}|X|}
     \hline
     \rowcolor{black!8}\textbf{Ma trận} & \textbf{Thuật toán} & $K$ & \textbf{Entropy} & \textbf{CV Sil} & \textbf{CV $\Delta$} & \textbf{CV ARI} & \textbf{Composite} \\ \hline
-    \textbf{RMT-MP} & \textbf{Consensus Ward} & \textbf{7} & $0.8919$ & $\mathbf{0.0413}$ & $0.1602$ & $\mathbf{0.7138}$ & $\mathbf{0.9209}$ (Hạng 1) \\ \hline
-    Raw & Consensus Ward & 12 & $0.9181$ & $0.0259$ & $\mathbf{0.1643}$ & $0.6401$ & $0.7246$ (Hạng 2) \\ \hline
-    Raw & Ward & 11 & $0.9303$ & $0.0272$ & $0.1548$ & $0.6350$ & $0.7006$ (Hạng 3) \\ \hline
-    Raw & Ward & 12 & $0.9228$ & $0.0293$ & $0.1595$ & $0.6053$ & $0.6902$ (Hạng 4) \\ \hline
-    Ledoit--Wolf & Consensus Ward & 12 & $0.9173$ & $0.0249$ & $0.1631$ & $0.6237$ & $0.6854$ (Hạng 5) \\ \hline
+    \textbf{RMT-MP} & \textbf{Consensus Ward} & \textbf{7} & $0.8919$ & $\mathbf{0.0413}$ & $0.1602$ & $\mathbf{0.7138}$ & $\mathbf{0.8642}$ (Hạng 1) \\ \hline
+    RMT-MP & Voting\_Cons\_Wgt & 12 & $0.8763$ & $0.0363$ & $\mathbf{0.1740}$ & $0.6638$ & $0.7963$ (Hạng 2) \\ \hline
+    Raw & Voting\_Cons\_Wgt & 12 & $\mathbf{0.9331}$ & $0.0295$ & $0.1730$ & $0.6488$ & $0.7658$ (Hạng 3) \\ \hline
+    Raw & Voting\_Cons\_Unif & 12 & $0.9289$ & $0.0300$ & $0.1690$ & $0.6328$ & $0.7309$ (Hạng 4) \\ \hline
+    Ledoit--Wolf & Voting\_Cons\_Wgt & 12 & $0.9236$ & $0.0292$ & $0.1717$ & $0.6134$ & $0.7052$ (Hạng 5) \\ \hline
     \hline
-    Ledoit--Wolf & Ward & 10 & $0.9172$ & $0.0254$ & $0.1469$ & $0.6286$ & $0.6212$ ($K=10$) \\ \hline
-    Raw & Ward (Mốc 2) & 10 & $0.9203$ & $0.0255$ & $0.1487$ & $0.6138$ & $0.6130$ ($K=10$) \\ \hline
-    Ledoit--Wolf & Consensus Ward & 10 & $0.9212$ & $0.0199$ & $0.1437$ & $0.6245$ & $0.5534$ ($K=10$) \\ \hline
+    Raw & Voting\_Cons\_Wgt & 10 & $0.9109$ & $0.0252$ & $0.1560$ & $0.6344$ & $0.6171$ ($K=10$) \\ \hline
+    Ledoit--Wolf & Voting\_Cons\_Unif & 10 & $0.9072$ & $0.0248$ & $0.1528$ & $0.6277$ & $0.5882$ ($K=10$) \\ \hline
+    Ledoit--Wolf & Ward & 10 & $0.9172$ & $0.0254$ & $0.1469$ & $0.6286$ & $0.5814$ ($K=10$) \\ \hline
+    Ledoit--Wolf & Voting\_Hard\_Unif & 10 & $0.9203$ & $0.0244$ & $0.1488$ & $0.6259$ & $0.5793$ ($K=10$) \\ \hline
+    Raw & Ward (Mốc 2) & 10 & $0.9203$ & $0.0255$ & $0.1487$ & $0.6138$ & $0.5740$ ($K=10$) \\ \hline
+    Ledoit--Wolf & Consensus Ward & 10 & $0.9212$ & $0.0199$ & $0.1437$ & $0.6245$ & $0.5152$ ($K=10$) \\ \hline
   \end{tabularx}
 \end{table}
 
 \textbf{Nhận xét kết quả Grid Search trên Train CV:}
-Trên kiểm định chéo tập Train, \textbf{\path{Consensus Ward (RMT-MP, K=7)}} đạt điểm tổng hợp cao nhất ($\text{Composite}_{\text{CV}} = 0.9209$), cải thiện Silhouette thêm $62.0\%$ ($0.0413$ so với $0.0255$) và nâng độ ổn định $\text{CV ARI}$ từ $0.6138$ lên $0.7138$ mà vẫn giữ được $0$ Singleton. Tuy nhiên, tại $K=7$, cụm lớn nhất chứa tới $30/98$ cổ phiếu ($30.6\%$). Trong khi đó, nhóm biến thể dùng \textbf{Ledoit--Wolf} giữ nguyên được điều kiện $0$ Singleton xuyên suốt dải $K \in [6, 12]$, cho phép duy trì độ phân giải $10$ đến $12$ cụm phục vụ đa dạng hóa danh mục.
+Trên kiểm định chéo tập Train, \textbf{\path{Consensus Ward (RMT-MP, K=7)}} vẫn dẫn đầu điểm tổng hợp ($\text{Composite}_{\text{CV}} = 0.8642$), cải thiện Silhouette thêm $62.0\%$ ($0.0413$ so với $0.0255$) và nâng độ ổn định $\text{CV ARI}$ từ $0.6138$ lên $0.7138$ mà vẫn giữ được $0$ Singleton. Các cấu hình tổ hợp đa mô hình \texttt{Voting\_Cons} chiếm trọn bốn vị trí tiếp theo trong nhóm đầu nhờ khả năng đẩy độ tách biệt tương quan $\text{CV }\Delta$ lên tới $0.1740$. Tại độ phân giải danh mục $K = 10$, cả \texttt{Voting\_Cons\_Wgt} ($0.6171$), \texttt{Voting\_Cons\_Unif} ($0.5882$) và \texttt{Voting\_Hard\_Unif} ($0.5793$) đều cao hơn mô hình Mốc 2 về điểm tổng hợp CV trong khi bảo toàn điều kiện $0$ Singleton. Tuy nhiên, tại $K=7$, cụm lớn nhất của \path{Consensus Ward (RMT-MP)} chứa tới $30/98$ cổ phiếu ($30.6\%$), còn các biến thể dùng Ledoit--Wolf giữ ổn định $0$ Singleton xuyên suốt vùng $K \in [6, 10]$.
+
+\subsection{Phân tích tính đa dạng và cơ chế đồng thuận của Voting đa mô hình}
+Theo lý thuyết học tổ hợp, phương pháp bỏ phiếu chỉ phát huy tác dụng khi các mô hình cơ sở có độ đa dạng nhất định nhưng vẫn giữ chất lượng phân tách cao hơn mức đoán ngẫu nhiên. Hình~\ref{fig:voting_consensus_matrix} trực quan hóa ma trận đồng thuận Co-association (a) và ma trận tương đồng ARI giữa 5 mô hình cơ sở với các phương pháp Voting trên dữ liệu \path{Ledoit--Wolf (K=10)}.
+
+\begin{figure}[H]
+  \centering
+  \IfFileExists{images/hinh_voting_consensus_matrix.png}
+    {\includegraphics[width=0.98\textwidth]{images/hinh_voting_consensus_matrix.png}}
+    {\khunghinh{14cm}{6cm}{Ma trận đồng thuận Co-association và Đa dạng ARI giữa 5 mô hình cơ sở}}
+  \caption{Ma trận đồng thuận Co-association từ 5 thuật toán khác loại (a) và mức độ đa dạng ARI giữa 5 mô hình cơ sở với tổ hợp Voting trên Ledoit--Wolf ($K=10$) (b)}
+  \label{fig:voting_consensus_matrix}
+\end{figure}
+
+\textbf{Nhận xét cơ chế đồng thuận và đa dạng mô hình:}
+\begin{itemize}
+  \item Trên Hình~\ref{fig:voting_consensus_matrix}b, chỉ số ARI trung bình giữa 10 cặp của 5 mô hình cơ sở đạt $0.4585 \pm 0.1253$, trong đó \texttt{Complete} có độ khác biệt lớn nhất so với phần còn lại ($\text{ARI} = 0.24$ đến $0.36$), còn nhóm \texttt{Ward}, \texttt{KMeans\_5D}, \texttt{GMM\_5D} và \texttt{Spectral} chia sẻ mức tương đồng vừa phải ($0.51$ đến $0.61$). Kết quả này xác nhận điều kiện đa dạng giữa bốn họ thuật toán.
+  \item Khi tính trọng số nội tại theo $\Delta$ trên tập Train, năm mô hình đóng góp cân bằng, trong đó \path{GMM_5D} đạt $22.71\%$, \path{Complete} đạt $21.11\%$, \path{Ward} đạt $20.38\%$, \path{KMeans_5D} đạt $18.74\%$ và \path{Spectral} đạt $17.06\%$.
+  \item Trên Hình~\ref{fig:voting_consensus_matrix}a, các khối vuông màu xanh đậm dọc đường chéo ($S_{ij} = 0.80$ đến $1.00$) cho thấy cả 5 thuật toán đồng thuận cao ở các hạt nhân ngành chặt chẽ như Ngân hàng, Chứng khoán--Thép, Hóa chất và Vingroup, trong khi các ô màu vàng nhạt ($S_{ij} = 0.20$ đến $0.60$) phản ánh vùng ranh giới nơi các thuật toán bất đồng quan điểm.
+\end{itemize}
 
 \section{Nghiên cứu thành phần (Ablation Study) và so sánh trước--sau}
 \label{sec:ablation_study}
 
-Để đo lường chính xác đóng góp của từng thay đổi trên cùng dữ liệu, cùng 15 khối chia Train CV và cùng bộ chỉ số đánh giá, nhóm thực hiện Ablation Study cho 8 cấu hình đại diện, được trực quan hóa tại Hình~\ref{fig:cv_grid_search_ablation} và tổng hợp trong Bảng~\ref{tab:ablation_kt3}.
+Để đo lường chính xác đóng góp của từng thay đổi trên cùng dữ liệu, cùng 15 khối chia Train CV và cùng bộ chỉ số đánh giá, nhóm thực hiện Ablation Study cho 11 cấu hình đại diện, được trực quan hóa tại Hình~\ref{fig:cv_grid_search_ablation} và tổng hợp trong Bảng~\ref{tab:ablation_kt3}.
 
 \begin{figure}[H]
   \centering
   \IfFileExists{images/hinh_cv_grid_search_ablation.png}
     {\includegraphics[width=0.98\textwidth]{hinh_cv_grid_search_ablation.png}}
     {\khunghinh{14cm}{6cm}{Đường cong xác thực CV và Biểu đồ Ablation Study}}
-  \caption{Đường cong xác thực độ ổn định CV ARI theo số cụm $K \in [6, 12]$ (a) và so sánh Ablation Study giữa 8 cấu hình mô hình trên Train CV (b)}
+  \caption{Đường cong xác thực độ ổn định CV ARI theo số cụm $K \in [6, 12]$ (a) và so sánh Ablation Study giữa 11 cấu hình mô hình trên Train CV (b)}
   \label{fig:cv_grid_search_ablation}
 \end{figure}
 
@@ -139,15 +166,18 @@ Trên kiểm định chéo tập Train, \textbf{\path{Consensus Ward (RMT-MP, K=
     4. + Dữ liệu RMT-MP: Ward & 10 & \textbf{3} & $0.0386 \pm 0.0080$ & $\mathbf{0.1668 \pm 0.0090}$ & $0.6557 \pm 0.1107$ & $0.0179$ & $\mathbf{0.1271}$ \\ \hline
     5. + Thuật toán: GMM (PCA 5D) & 10 & 0 & $0.0207 \pm 0.0080$ & $0.1379 \pm 0.0173$ & $0.5662 \pm 0.0796$ & $-0.0104$ & $0.1042$ \\ \hline
     6. + Thuật toán: Spectral (RMT-MP) & 10 & \textbf{6} & $\mathbf{0.0453 \pm 0.0035}$ & $0.1495 \pm 0.0132$ & $\mathbf{0.8573 \pm 0.1300}$ & $\mathbf{-0.0513}$ & $0.0849$ \\ \hline
-    7. + Tổ hợp: Consensus Ward (LW) & 10 & 0 & $0.0199 \pm 0.0066$ & $0.1437 \pm 0.0099$ & $0.6245 \pm 0.1322$ & $0.0114$ & $0.1142$ \\ \hline
-    8. Quán quân CV: Consensus Ward (RMT) & 7 & 0 & $0.0413 \pm 0.0091$ & $0.1602 \pm 0.0182$ & $0.7138 \pm 0.1021$ & $0.0014$ & $0.1103$ \\ \hline
+    7. + Voting: Hard Vote Unif (LW) & 10 & 0 & $0.0244 \pm 0.0065$ & $0.1488 \pm 0.0132$ & $0.6259 \pm 0.1297$ & $0.0111$ & $0.1229$ \\ \hline
+    8. + Voting: Cons. Vote Unif (LW) & 10 & 0 & $0.0248 \pm 0.0044$ & $0.1528 \pm 0.0141$ & $0.6277 \pm 0.1184$ & $0.0081$ & $0.1038$ \\ \hline
+    9. + Voting: Cons. Vote Wgt (LW) & 10 & 0 & $0.0258 \pm 0.0092$ & $0.1548 \pm 0.0169$ & $0.5937 \pm 0.0950$ & $0.0077$ & $0.0987$ \\ \hline
+    10. + Bagging: Consensus Ward (LW) & 10 & 0 & $0.0199 \pm 0.0066$ & $0.1437 \pm 0.0099$ & $0.6245 \pm 0.1322$ & $0.0114$ & $0.1142$ \\ \hline
+    11. Quán quân CV: Cons. Ward (RMT) & 7 & 0 & $0.0413 \pm 0.0091$ & $0.1602 \pm 0.0182$ & $0.7138 \pm 0.1021$ & $0.0014$ & $0.1103$ \\ \hline
   \end{tabularx}
 \end{table}
 
 \textbf{Nhận xét Ablation Study:}
 \begin{itemize}
-  \item \textbf{Phát hiện quá khớp trên thuật toán mới ở mục 5 và mục 6:} Mặc dù \path{Spectral (RMT-MP)} đạt chỉ số CV rất cao ($\text{CV ARI} = 0.8573$, $\text{CV Sil} = 0.0453$), cấu hình này sinh tới \textbf{6 cụm đơn lẻ} và tụt mạnh xuống $\text{Test Sil} = -0.0513$ kèm $\text{Test }\Delta = 0.0849$ (kém cả Baseline). Tương tự, \path{GMM (PCA 5D)} bị suy giảm cả độ ổn định CV ($0.5662$) lẫn $\text{Test Sil}$ ($-0.0104$). Cả hai thuật toán này đều bị loại do khả năng tổng quát hóa kém.
-  \item \textbf{Đóng góp của khử nhiễu và tổ hợp:} Kết hợp Ledoit--Wolf hoặc RMT-MP giúp tăng khả năng tách biệt tương quan ngoài mẫu $\text{Test }\Delta$ lên vùng $0.1142$ đến $0.1271$, vượt trội so với $0.0939$ của Baseline $K$-Means và $0.1096$ của Ward Raw ở Mốc 2.
+  \item \textbf{Phát hiện quá khớp trên thuật toán đơn lẻ mới ở mục 5 và mục 6:} Mặc dù \path{Spectral (RMT-MP)} đạt chỉ số CV rất cao ($\text{CV ARI} = 0.8573$, $\text{CV Sil} = 0.0453$), cấu hình này sinh tới \textbf{6 cụm đơn lẻ} và tụt mạnh xuống $\text{Test Sil} = -0.0513$ kèm $\text{Test }\Delta = 0.0849$ (kém cả Baseline). Tương tự, \path{GMM (PCA 5D)} bị suy giảm cả độ ổn định CV ($0.5662$) lẫn $\text{Test Sil}$ ($-0.0104$). Cả hai thuật toán đơn lẻ này đều bị loại do khả năng tổng quát hóa kém.
+  \item \textbf{Đóng góp của Voting đa mô hình và Bagging:} Khi kết hợp 5 mô hình khác loại trên ma trận Ledoit--Wolf tại $K=10$, ba biến thể Voting tại các mục 7--9 đều duy trì $0$ Singleton và nâng $\text{CV }\Delta$ lên $0.1488$ đến $0.1548$, cao hơn mức $0.1469$ của Ward đơn lẻ, đồng thời \path{Hard Vote Unif (LW)} đạt độ phân tách ngoài mẫu $\text{Test }\Delta = 0.1229$ cao nhất trong nhóm $K=10$ không Singleton. Bên cạnh đó, tổ hợp đồng nhất \path{Consensus Ward (LW)} ở mục 10 giữ được độ lệch chuẩn $\text{CV }\Delta$ nhỏ nhất nhóm $K=10$ ở mức $\pm 0.0099$ và đạt $\text{Test Sil} = 0.0114$.
 \end{itemize}
 
 \section{Đánh giá khả năng tổng quát hóa và Backtest Out-of-Sample (2025--2026)}
@@ -200,6 +230,11 @@ Hình~\ref{fig:out_of_sample_backtest} và Bảng~\ref{tab:backtest_oos} đối 
     Mốc 2: Ward Raw ($K=10$) [Medoid+InvVol] & $+29.10\%$ & $+15.49\%$ & $21.26\%$ & $0.517$ & $-18.83\%$ \\ \hline
     Mốc 2: Ward Raw ($K=10$) [Medoid+MinVar] & $+30.23\%$ & $+16.05\%$ & $20.80\%$ & $0.556$ & $-15.89\%$ \\ \hline
     \hline
+    Mốc 3 Voting: Hard Vote LW ($K=10$) [Medoid+EW] & $+19.91\%$ & $+10.78\%$ & $22.83\%$ & $0.275$ & $-22.57\%$ \\ \hline
+    Mốc 3 Voting: Hard Vote LW ($K=10$) [Medoid+InvVol] & $+19.47\%$ & $+10.55\%$ & $21.72\%$ & $0.279$ & $-20.91\%$ \\ \hline
+    Mốc 3 Voting: Cons. Vote Unif LW ($K=10$) [Medoid+InvVol] & $+17.40\%$ & $+9.46\%$ & $22.36\%$ & $0.222$ & $-20.15\%$ \\ \hline
+    Mốc 3 Voting: Cons. Vote Wgt LW ($K=10$) [Medoid+InvVol] & $+6.72\%$ & $+3.73\%$ & $21.52\%$ & $-0.036$ & $-20.54\%$ \\ \hline
+    \hline
     Mốc 3 CV\#1: Consensus RMT-MP ($K=7$) [Medoid+EW] & $+13.11\%$ & $+7.19\%$ & $23.86\%$ & $0.113$ & $-26.52\%$ \\ \hline
     Mốc 3 CV\#1: Consensus RMT-MP ($K=7$) [Medoid+MinVar] & $+18.88\%$ & $+10.24\%$ & $20.98\%$ & $0.274$ & $-24.16\%$ \\ \hline
     Mốc 3: Consensus LW ($K=10$) [MaxSharpe+EW] & $-24.16\%$ & $-14.44\%$ & $17.47\%$ & $-1.084$ & $-35.66\%$ \\ \hline
@@ -213,7 +248,8 @@ Hình~\ref{fig:out_of_sample_backtest} và Bảng~\ref{tab:backtest_oos} đối 
 \begin{enumerate}
   \item \textbf{Phát hiện bẫy đảo chiều trung bình (Mean-Reversion Trap):} Các chiến lược chọn cổ phiếu dựa vào lợi suất quá khứ trên tập Train (\texttt{MaxSharpe+EW}) đều thua lỗ nặng ngoài mẫu ($-20.70\%$ đến $-24.16\%$). Nguyên nhân là các cổ phiếu tăng nóng cục bộ trong giai đoạn 2022--2024 chịu áp lực điều chỉnh định giá khi thị trường chuyển pha sang 2025--2026. Tương tự, chiến lược \texttt{HRP} toàn rổ 98 mã dồn tỷ trọng lớn vào các cổ phiếu biến động thấp của giai đoạn cũ nên chỉ đạt $-16.62\%$. Ngược lại, quy tắc chọn \textbf{Medoid} thuần túy dựa trên tâm hình học cụm trong không gian Mantegna đã loại bỏ hoàn toàn nhiễu ước lượng lợi suất kỳ vọng $\mu$, giúp tất cả các mô hình phân cụm đều đạt lợi suất dương và vượt xa thị trường chung.
   \item \textbf{Đánh đổi giữa $K=7$ (Quán quân hình học CV) và $K=10$ (Đa dạng hóa danh mục):} Dù \path{Consensus Ward (RMT-MP, K=7)} đứng đầu trên điểm tổng hợp hình học CV ($0.9209$), nhưng việc nén xuống 7 cụm tạo ra một cụm lớn tới 30 mã, làm giảm độ phân giải tách biệt các tiểu ngành nên hiệu suất ngoài mẫu chỉ đạt $+18.88\%$ ($\text{Sharpe} = 0.274$). Ngược lại, \textbf{\path{Consensus Ward (Ledoit--Wolf, K=10)}} duy trì được $0$ Singleton, kết hợp tính ổn định tổ hợp và co rút ma trận vừa đủ để tách riêng thêm nhóm cổ phiếu bất động sản đầu cơ và xây lắp điện (\texttt{NVL}, \texttt{PC1}).
-  \item \textbf{Hiệu quả vượt trội của mô hình cuối được chọn:} Với danh mục 10 cổ phiếu đại diện theo tâm Medoid phân bổ tỷ trọng \texttt{InvVol} (chi tiết tại Bảng~\ref{tab:danhmuc_cuoi}), mô hình \path{Consensus Ward (Ledoit--Wolf, K=10)} đạt \textbf{lợi suất tích lũy $+33.07\%$}, \textbf{Sharpe Ratio $0.610$} (gấp 20 lần VN100 ở mức $0.030$ và cao hơn rõ rệt so với $0.517$ của Mốc 2) cùng \textbf{Max Drawdown $-18.07\%$}. Nếu ưu tiên phòng thủ tối đa, biến thể \texttt{MinVar} giữ độ biến động năm xuống $20.64\%$ và mức sụt giảm tối đa chỉ còn $-15.99\%$.
+  \item \textbf{So sánh giữa Voting đa mô hình và Consensus Ward (Bagging đồng nhất):} Danh mục từ \path{Hard Voting (Ledoit--Wolf, K=10)} với \texttt{[Medoid+InvVol]} đạt lợi suất tích lũy $+19.47\%$ và $\text{Sharpe} = 0.279$, cao hơn nhiều so với VN100 Equal-Weighted ($+9.28\%$, $\text{Sharpe} = 0.030$), Monte Carlo ($+9.87\%$) và Baseline $K$-Means ($+11.33\%$). Tuy nhiên, tổ hợp đa mô hình này vẫn thấp hơn \path{Consensus Ward (Ledoit--Wolf, K=10)} ($+33.07\%$, $\text{Sharpe} = 0.610$). Nguyên nhân do \texttt{GMM} và \texttt{Spectral} có độ ổn định ngoài mẫu kém hơn trên không gian Mantegna nên làm dịch chuyển một số mã đại diện như \texttt{TMS, NVL, PC1} sang \texttt{SCS, PDR}. Kết quả này minh họa trực tiếp nhận định của lý thuyết học tổ hợp rằng kết hợp thêm các mô hình yếu hơn không bảo đảm vượt mô hình đơn hoặc Bagging đồng nhất đã phù hợp cao với cấu trúc dữ liệu.
+  \item \textbf{Hiệu quả của mô hình cuối được chọn:} Với danh mục 10 cổ phiếu đại diện theo tâm Medoid phân bổ tỷ trọng \texttt{InvVol} (chi tiết tại Bảng~\ref{tab:danhmuc_cuoi}), mô hình \path{Consensus Ward (Ledoit--Wolf, K=10)} đạt \textbf{lợi suất tích lũy $+33.07\%$}, \textbf{Sharpe Ratio $0.610$} (gấp 20 lần VN100 ở mức $0.030$ và cao hơn rõ rệt so với $0.517$ của Mốc 2) cùng \textbf{Max Drawdown $-18.07\%$}. Nếu ưu tiên phòng thủ tối đa, biến thể \texttt{MinVar} giữ độ biến động năm xuống $20.64\%$ và mức sụt giảm tối đa chỉ còn $-15.99\%$.
 \end{enumerate}
 
 \begin{table}[htbp]

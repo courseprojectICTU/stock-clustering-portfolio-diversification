@@ -3,7 +3,7 @@ Script tự động khởi tạo và thực thi 100% Notebook 09:
 09_portfolio_backtest.ipynb
 Thực nghiệm Mốc 3 (Tuần 8):
 1. Phân tích hạn chế mô hình Mốc 2 & Cải tiến dữ liệu (RMT Marchenko–Pastur & Ledoit–Wolf Shrinkage).
-2. Thử nghiệm thuật toán mới (Consensus Ward, Spectral Clustering, GMM) & Grid Search trên Train CV.
+2. Thử nghiệm thuật toán mới (Consensus Ward, Heterogeneous Hard Voting & Consensus Voting, Spectral Clustering, GMM) & Grid Search trên Train CV.
 3. Nghiên cứu thành phần (Ablation Study) & Kiểm tra tổng quát hóa cấu trúc cụm trên tập Test (2025–2026).
 4. Xây dựng danh mục đa dạng hóa & Out-of-Sample Backtest (2025–2026) đối chứng với VN100 EW & 1.000 Monte Carlo Random Portfolios.
 """
@@ -43,7 +43,7 @@ def build_notebook():
 
 - **Mục tiêu:**
   1. **Chẩn đoán hạn chế Mốc 2:** Định lượng nhiễu ma trận tương quan, hiện tượng mẫu ranh giới có Silhouette âm và độ bất ổn định nhánh cao của `Ward` trên dữ liệu gốc.
-  2. **Cải tiến dữ liệu & thuật toán:** Áp dụng khử nhiễu phổ trị riêng **Random Matrix Theory (Marchenko–Pastur)** và co rút **Ledoit–Wolf Shrinkage**; thử nghiệm **Consensus Ward Clustering (Bagging Hierarchical)**, **Spectral Clustering** và **GMM (PCA 5D)**.
+  2. **Cải tiến dữ liệu & thuật toán:** Áp dụng khử nhiễu phổ trị riêng **Random Matrix Theory (Marchenko–Pastur)** và co rút **Ledoit–Wolf Shrinkage**; thử nghiệm **Consensus Ward Clustering (Bagging Hierarchical)**, **Heterogeneous Voting / Consensus Clustering** (kết hợp 5 mô hình khác loại: *Ward, Complete, K-Means PCA 5D, GMM PCA 5D, Spectral Clustering* bằng *Hungarian Hard Voting* và *Weighted/Uniform Co-association Consensus*), **Spectral Clustering** và **GMM (PCA 5D)**.
   3. **Tối ưu hóa siêu tham số & Ablation Study:** Tìm kiếm siêu tham số trên kiểm định chéo nội bộ tập Train (**Block Sub-sampling CV**, tuyệt đối không rò rỉ tập Test) và đo đóng góp từng thành phần.
   4. **Tổng quát hóa & Backtest Out-of-Sample (2025–2026):** Đánh giá cấu trúc cụm và hiệu quả tài chính thực tế trên 447 phiên Test độc lập, so sánh với `VN100 Equal-Weighted` và `1.000` danh mục ngẫu nhiên **Monte Carlo**.
 - **Dữ liệu:**
@@ -71,7 +71,7 @@ import seaborn as sns
 
 from scipy.cluster.hierarchy import linkage, fcluster, cophenet, leaves_list
 from scipy.spatial.distance import squareform
-from scipy.optimize import minimize
+from scipy.optimize import minimize, linear_sum_assignment
 from sklearn.covariance import LedoitWolf
 from sklearn.decomposition import PCA
 from sklearn.cluster import KMeans, SpectralClustering
@@ -324,24 +324,144 @@ def consensus_labels_from_linkages(Z_list: list, k: int) -> np.ndarray:
     np.fill_diagonal(d_cons, 0.0)
     return fcluster(linkage(squareform(d_cons, checks=False), method="average"), t=k, criterion="maxclust") - 1
 
-# 1. Grid Search trên Train CV: {Raw, Ledoit-Wolf, RMT-MP} x {Ward, Consensus_Ward} x K in [6..12]
+def align_labels_hungarian(ref_labels: np.ndarray, target_labels: np.ndarray, k: int) -> np.ndarray:
+    '''Căn chỉnh hoán vị nhãn phân cụm về cùng hệ quy chiếu bằng thuật toán Hungarian.'''
+    cost = np.zeros((k, k), dtype=int)
+    for r, t in zip(ref_labels, target_labels):
+        if 0 <= r < k and 0 <= t < k:
+            cost[int(t), int(r)] += 1
+    row_ind, col_ind = linear_sum_assignment(-cost)
+    mapping = {int(r_i): int(c_i) for r_i, c_i in zip(row_ind, col_ind)}
+    return np.array([mapping.get(int(t), int(t)) for t in target_labels], dtype=int)
+
+def hard_voting_labels(label_list: list, k: int, weights: np.ndarray | None = None) -> np.ndarray:
+    '''Hard Voting (Majority Vote) sau khi căn chỉnh nhãn các mô hình khác loại theo Ward.'''
+    w_arr = np.ones(len(label_list), dtype=float) / len(label_list) if weights is None else np.asarray(weights, dtype=float)
+    w_arr = w_arr / w_arr.sum()
+    aligned = [label_list[0]] + [align_labels_hungarian(label_list[0], lb, k) for lb in label_list[1:]]
+    votes = np.zeros((N, k), dtype=float)
+    for w, lb in zip(w_arr, aligned):
+        for i, c in enumerate(lb):
+            votes[i, int(c)] += w
+    raw_lbl = np.argmax(votes, axis=1)
+    _, inv = np.unique(raw_lbl, return_inverse=True)
+    return inv
+
+def consensus_voting_matrix(label_list: list, weights: np.ndarray | None = None) -> np.ndarray:
+    '''Tính ma trận đồng thuận Co-association S_ij có trọng số từ tập các mô hình khác loại.'''
+    w_arr = np.ones(len(label_list), dtype=float) / len(label_list) if weights is None else np.asarray(weights, dtype=float)
+    w_arr = w_arr / w_arr.sum()
+    co = np.zeros((N, N), dtype=float)
+    for w, lb in zip(w_arr, label_list):
+        co += w * (lb[:, None] == lb[None, :]).astype(float)
+    return co
+
+def consensus_voting_labels(label_list: list, k: int, weights: np.ndarray | None = None) -> np.ndarray:
+    '''Consensus Clustering (Co-association Voting) chuyển đổi S_ij thành khoảng cách và gom cụm Average.'''
+    co = consensus_voting_matrix(label_list, weights)
+    d_cons = np.sqrt(np.maximum(0.0, 1.0 - co))
+    np.fill_diagonal(d_cons, 0.0)
+    return fcluster(linkage(squareform(d_cons, checks=False), method="average"), t=k, criterion="maxclust") - 1
+
+def compute_delta_weights(label_list: list, corr_eval: np.ndarray) -> np.ndarray:
+    '''Trọng số nội tại trên dữ liệu đang xét (không rò rỉ) dựa trên độ tách biệt tương quan Delta.'''
+    deltas = []
+    for lb in label_list:
+        same = lb[iu] == lb[ju]
+        d = float(corr_eval[iu, ju][same].mean() - corr_eval[iu, ju][~same].mean()) if (np.any(same) and np.any(~same)) else 0.0
+        deltas.append(max(1e-6, d))
+    w_arr = np.array(deltas, dtype=float)
+    return w_arr / w_arr.sum()
+
+def get_hetero_base_labels(ret_df: pd.DataFrame, d_mat: np.ndarray, k: int, seed: int = RANDOM_STATE,
+                           Z_w=None, Z_c=None, Xp=None, aff=None) -> list:
+    '''Sinh phân hoạch từ 5 thuật toán khác loại: Ward, Complete, K-Means (PCA 5D), GMM (PCA 5D), Spectral.'''
+    if Z_w is None or Z_c is None:
+        sf = squareform(d_mat, checks=False)
+        Z_w = linkage(sf, method="ward")
+        Z_c = linkage(sf, method="complete")
+    if Xp is None:
+        X = ret_df.T.values
+        Xz = (X - X.mean(axis=1, keepdims=True)) / (X.std(axis=1, keepdims=True) + 1e-12)
+        Xp = PCA(n_components=5, random_state=seed).fit_transform(Xz)
+    if aff is None:
+        sigma = np.median(d_mat[iu, ju])
+        aff = np.exp(-(d_mat ** 2) / (2.0 * sigma ** 2))
+        np.fill_diagonal(aff, 1.0)
+    lbl_ward = fcluster(Z_w, t=k, criterion="maxclust") - 1
+    lbl_comp = fcluster(Z_c, t=k, criterion="maxclust") - 1
+    lbl_km = KMeans(n_clusters=k, random_state=seed, n_init=20).fit_predict(Xp)
+    lbl_gmm = GaussianMixture(n_components=k, covariance_type="full", random_state=seed, n_init=10).fit_predict(Xp)
+    lbl_spec = SpectralClustering(n_clusters=k, affinity="precomputed", random_state=seed, assign_labels="kmeans", n_init=20).fit_predict(aff)
+    return [lbl_ward, lbl_comp, lbl_km, lbl_gmm, lbl_spec]
+
+# Tiền tính toán thành phần cơ sở cho 5 thuật toán khác loại trên Full Train & 15 khối CV
+def build_base_cache(ret_df: pd.DataFrame, d_mat: np.ndarray, seed: int):
+    sf = squareform(d_mat, checks=False)
+    Z_w = linkage(sf, method="ward")
+    Z_c = linkage(sf, method="complete")
+    X = ret_df.T.values
+    Xz = (X - X.mean(axis=1, keepdims=True)) / (X.std(axis=1, keepdims=True) + 1e-12)
+    Xp = PCA(n_components=5, random_state=seed).fit_transform(Xz)
+    sigma = np.median(d_mat[iu, ju])
+    aff = np.exp(-(d_mat ** 2) / (2.0 * sigma ** 2))
+    np.fill_diagonal(aff, 1.0)
+    return Z_w, Z_c, Xp, aff
+
+hetero_cache = {}
+for cmode, (Z_full, Z_boot_full, cv_folds) in precomp.items():
+    d_full_mode = corr_to_mantegna(CORR_FNS[cmode](train_ret))
+    _, Z_c_full, Xp_full, aff_full = build_base_cache(train_ret, d_full_mode, RANDOM_STATE)
+    full_by_k = {}
+    for k in range(6, 13):
+        bl = get_hetero_base_labels(train_ret, d_full_mode, k, RANDOM_STATE, Z_full, Z_c_full, Xp_full, aff_full)
+        full_by_k[k] = (bl, compute_delta_weights(bl, corr_raw))
+    cv_by_k = {k: [] for k in range(6, 13)}
+    for bi, (sub, c_sub_raw, d_sub_raw, d_sub_mode, Z_cv, Z_cv_boot) in enumerate(cv_folds):
+        _, Z_c_cv, Xp_cv, aff_cv = build_base_cache(sub, d_sub_mode, RANDOM_STATE + bi)
+        for k in range(6, 13):
+            bl_cv = get_hetero_base_labels(sub, d_sub_mode, k, RANDOM_STATE + bi, Z_cv, Z_c_cv, Xp_cv, aff_cv)
+            cv_by_k[k].append((bl_cv, compute_delta_weights(bl_cv, c_sub_raw)))
+    hetero_cache[cmode] = (full_by_k, cv_by_k)
+
+# 1. Grid Search trên Train CV: {Raw, Ledoit-Wolf, RMT-MP} x {Ward, Consensus_Ward, Voting_Hard_Unif, Voting_Hard_Wgt, Voting_Cons_Unif, Voting_Cons_Wgt} x K in [6..12]
+ALL_GRID_ALGOS = [
+    "Ward",
+    "Consensus_Ward",
+    "Voting_Hard_Unif",
+    "Voting_Hard_Wgt",
+    "Voting_Cons_Unif",
+    "Voting_Cons_Wgt",
+]
+
+def run_grid_algo(algo: str, k: int, Z_w, Z_boot, base_lbls, base_w) -> np.ndarray:
+    if algo == "Ward":
+        return fcluster(Z_w, t=k, criterion="maxclust") - 1
+    if algo == "Consensus_Ward":
+        return consensus_labels_from_linkages(Z_boot, k)
+    if algo == "Voting_Hard_Unif":
+        return hard_voting_labels(base_lbls, k, weights=None)
+    if algo == "Voting_Hard_Wgt":
+        return hard_voting_labels(base_lbls, k, weights=base_w)
+    if algo == "Voting_Cons_Unif":
+        return consensus_voting_labels(base_lbls, k, weights=None)
+    if algo == "Voting_Cons_Wgt":
+        return consensus_voting_labels(base_lbls, k, weights=base_w)
+    raise ValueError(algo)
+
 grid_rows = []
 for cmode, (Z_full, Z_boot_full, cv_folds) in precomp.items():
-    for algo in ["Ward", "Consensus_Ward"]:
+    full_by_k, cv_by_k = hetero_cache[cmode]
+    for algo in ALL_GRID_ALGOS:
         for k in range(6, 13):
-            lbl_full = (
-                fcluster(Z_full, t=k, criterion="maxclust") - 1
-                if algo == "Ward"
-                else consensus_labels_from_linkages(Z_boot_full, k)
-            )
+            bl_full, bw_full = full_by_k[k]
+            lbl_full = run_grid_algo(algo, k, Z_full, Z_boot_full, bl_full, bw_full)
+            k_eff = int(len(np.unique(lbl_full)))
             m_full = eval_partition_metrics(lbl_full, corr_raw, dist_raw)
             aris, deltas, sils = [], [], []
-            for _, c_sub_raw, d_sub_raw, _, Z_cv, Z_cv_boot in cv_folds:
-                lb = (
-                    fcluster(Z_cv, t=k, criterion="maxclust") - 1
-                    if algo == "Ward"
-                    else consensus_labels_from_linkages(Z_cv_boot, k)
-                )
+            for bi, (_, c_sub_raw, d_sub_raw, _, Z_cv, Z_cv_boot) in enumerate(cv_folds):
+                bl_cv, bw_cv = cv_by_k[k][bi]
+                lb = run_grid_algo(algo, k, Z_cv, Z_cv_boot, bl_cv, bw_cv)
                 aris.append(adjusted_rand_score(lbl_full, lb))
                 same = lb[iu] == lb[ju]
                 deltas.append(float(c_sub_raw[iu, ju][same].mean() - c_sub_raw[iu, ju][~same].mean()))
@@ -350,10 +470,11 @@ for cmode, (Z_full, Z_boot_full, cv_folds) in precomp.items():
                 "corr_mode": cmode,
                 "algorithm": algo,
                 "K": k,
+                "k_eff": k_eff,
                 "n_singletons": m_full["n_singletons"],
                 "max_share": m_full["max_share"],
                 "norm_ent": m_full["norm_ent"],
-                "feasible": (m_full["n_singletons"] == 0) and (m_full["max_share"] <= 0.50),
+                "feasible": (k_eff == k) and (m_full["n_singletons"] == 0) and (m_full["max_share"] <= 0.50),
                 "cv_sil_mean": float(np.mean(sils)),
                 "cv_sil_std": float(np.std(sils)),
                 "cv_delta_mean": float(np.mean(deltas)),
@@ -411,23 +532,28 @@ ablation_specs = [
     ("4. + Dữ liệu RMT-MP: Ward (K=10)", "Ward", "RMT-MP", 10),
     ("5. + Thuật toán mới: GMM (PCA 5D, K=10)", "pca_gmm", "Raw", 10),
     ("6. + Thuật toán mới: Spectral (RMT-MP, K=10)", "spectral", "RMT-MP", 10),
-    ("7. + Tổ hợp: Consensus Ward (Ledoit-Wolf, K=10)", "Consensus_Ward", "Ledoit-Wolf", 10),
-    ("8. Quán quân CV: Consensus Ward (RMT-MP, K=7)", "Consensus_Ward", "RMT-MP", 7),
+    ("7. + Voting đa mô hình: Hard Vote Unif (LW, K=10)", "Voting_Hard_Unif", "Ledoit-Wolf", 10),
+    ("8. + Voting đa mô hình: Cons. Vote Unif (LW, K=10)", "Voting_Cons_Unif", "Ledoit-Wolf", 10),
+    ("9. + Voting đa mô hình: Cons. Vote Wgt (LW, K=10)", "Voting_Cons_Wgt", "Ledoit-Wolf", 10),
+    ("10. + Tổ hợp Bagging: Consensus Ward (LW, K=10)", "Consensus_Ward", "Ledoit-Wolf", 10),
+    ("11. Quán quân CV: Consensus Ward (RMT-MP, K=7)", "Consensus_Ward", "RMT-MP", 7),
 ]
 
 ablation_rows = []
 final_labels_dict = {}
 for label_name, algo_key, cmode, k_val in ablation_specs:
+    full_by_k, cv_by_k = hetero_cache[cmode]
     if algo_key == "pca_km":
         lbl_tr = run_pca_algo(train_ret, k_val, "kmeans")
     elif algo_key == "pca_gmm":
         lbl_tr = run_pca_algo(train_ret, k_val, "gmm")
     elif algo_key == "spectral":
         lbl_tr = run_spectral(corr_to_mantegna(CORR_FNS[cmode](train_ret)), k_val)
-    elif algo_key == "Ward":
-        lbl_tr = fcluster(precomp[cmode][0], t=k_val, criterion="maxclust") - 1
+    elif algo_key in ALL_GRID_ALGOS:
+        bl_full, bw_full = full_by_k[k_val]
+        lbl_tr = run_grid_algo(algo_key, k_val, precomp[cmode][0], precomp[cmode][1], bl_full, bw_full)
     else:
-        lbl_tr = consensus_labels_from_linkages(precomp[cmode][1], k_val)
+        raise ValueError(algo_key)
     final_labels_dict[label_name] = lbl_tr
 
     m_tr = eval_partition_metrics(lbl_tr, corr_raw, dist_raw)
@@ -442,10 +568,9 @@ for label_name, algo_key, cmode, k_val in ablation_specs:
             lb = run_pca_algo(sub, k_val, "gmm", seed=RANDOM_STATE + bi)
         elif algo_key == "spectral":
             lb = run_spectral(d_sub_mode, k_val, seed=RANDOM_STATE + bi)
-        elif algo_key == "Ward":
-            lb = fcluster(Z_cv, t=k_val, criterion="maxclust") - 1
         else:
-            lb = consensus_labels_from_linkages(Z_cv_boot, k_val)
+            bl_cv, bw_cv = cv_by_k[k_val][bi]
+            lb = run_grid_algo(algo_key, k_val, Z_cv, Z_cv_boot, bl_cv, bw_cv)
         aris.append(adjusted_rand_score(lbl_tr, lb))
         same = lb[iu] == lb[ju]
         deltas.append(float(c_sub_raw[iu, ju][same].mean() - c_sub_raw[iu, ju][~same].mean()))
@@ -474,14 +599,24 @@ print(ablation_df[[
     "model", "K", "n_singletons", "cv_sil_mean", "cv_delta_mean", "cv_ari_mean", "cv_ari_std", "test_delta"
 ]].round(4).to_string(index=False))
 
-# Trực quan hóa Hình 2: Validation Curve K in [6,12] & Ablation Study trên Train CV
-fig, axes = plt.subplots(1, 2, figsize=(14.5, 5.4))
+# Trực quan hóa Hình 2: Validation Curve K in [6,12] (Ledoit-Wolf & RMT-MP) & Ablation Study trên Train CV
+fig, axes = plt.subplots(1, 2, figsize=(15.0, 5.8))
 
-for (cm, al), grp in grid_df.groupby(["corr_mode", "algorithm"]):
+lw_grid = grid_df[grid_df["corr_mode"] == "Ledoit-Wolf"]
+style_map = {
+    "Ward": ("#64748B", "--", "o"),
+    "Consensus_Ward": ("#059669", "-", "s"),
+    "Voting_Hard_Unif": ("#2563EB", "-", "^"),
+    "Voting_Hard_Wgt": ("#60A5FA", ":", "^"),
+    "Voting_Cons_Unif": ("#D97706", "-", "D"),
+    "Voting_Cons_Wgt": ("#DC2626", "-.", "v"),
+}
+for al, grp in lw_grid.groupby("algorithm"):
     g = grp.sort_values("K")
-    style = "--" if al == "Ward" else "-"
-    marker = "o" if cm == "Raw" else ("s" if cm == "Ledoit-Wolf" else "^")
-    axes[0].plot(g["K"], g["cv_ari_mean"], linestyle=style, marker=marker, linewidth=1.8, label=f"{al} ({cm})")
+    col, ls, mk = style_map[al]
+    axes[0].plot(g["K"], g["cv_ari_mean"], color=col, linestyle=ls, marker=mk, linewidth=1.9, label=f"{al} (LW)")
+rmt_cw = grid_df[(grid_df["corr_mode"] == "RMT-MP") & (grid_df["algorithm"] == "Consensus_Ward")].sort_values("K")
+axes[0].plot(rmt_cw["K"], rmt_cw["cv_ari_mean"], color="#7C3AED", linestyle="-", marker="*", markersize=8, linewidth=2.0, label="Consensus_Ward (RMT-MP)")
 axes[0].set_title("(a) Đường cong xác thực độ ổn định CV ARI theo số cụm K", fontweight="bold")
 axes[0].set_xlabel("Số cụm K")
 axes[0].set_ylabel("Độ ổn định kiểm định chéo CV ARI (Mean)")
@@ -489,23 +624,81 @@ axes[0].set_xticks(range(6, 13))
 axes[0].legend(loc="lower right", fontsize=8, ncol=2)
 
 y_pos = np.arange(len(ablation_df))
-colors = ["#94A3B8", "#64748B", "#3B82F6", "#0EA5E9", "#F59E0B", "#EF4444", "#10B981", "#059669"]
+colors = ["#94A3B8", "#64748B", "#3B82F6", "#0EA5E9", "#F59E0B", "#EF4444", "#6366F1", "#8B5CF6", "#A855F7", "#10B981", "#059669"]
 axes[1].barh(y_pos, ablation_df["cv_ari_mean"], xerr=ablation_df["cv_ari_std"], color=colors, edgecolor="black", alpha=0.88, capsize=3)
 axes[1].set_yticks(y_pos)
-axes[1].set_yticklabels(ablation_df["model"], fontsize=8.5)
+axes[1].set_yticklabels(ablation_df["model"], fontsize=8.2)
 axes[1].invert_yaxis()
 axes[1].set_xlabel("Độ ổn định Block Sub-sampling CV ARI (Mean ± Std)")
 axes[1].set_title("(b) Ablation Study: So sánh độ ổn định và cảnh báo Singleton", fontweight="bold")
-axes[1].set_xlim(0.35, 1.22)
+axes[1].set_xlim(0.35, 1.25)
 for i, row in ablation_df.iterrows():
     sing_note = f" [Sing={row['n_singletons']}]" if row["n_singletons"] > 0 else " [0 Sing]"
     axes[1].text(row["cv_ari_mean"] + row["cv_ari_std"] + 0.012, i,
                  f"{row['cv_ari_mean']:.3f} | Δ={row['cv_delta_mean']:.3f}{sing_note}",
-                 va="center", fontsize=7.8)
+                 va="center", fontsize=7.6)
 
 plt.tight_layout()
 p1 = FIG_DIR / "09_cv_grid_search_ablation.png"
 p2 = REPORT_IMG_DIR / "hinh_cv_grid_search_ablation.png"
+plt.savefig(p1, dpi=300, bbox_inches="tight")
+shutil.copyfile(p1, p2)
+plt.show()
+print(f"Đã lưu biểu đồ: {p1}")
+
+# Trực quan hóa Hình 2B: Ma trận đồng thuận Co-association & Ma trận đa dạng ARI giữa 5 mô hình cơ sở (Ledoit-Wolf, K=10)
+lw_base_10, lw_w_10 = hetero_cache["Ledoit-Wolf"][0][10]
+lbl_hv_unif_10 = final_labels_dict["7. + Voting đa mô hình: Hard Vote Unif (LW, K=10)"]
+lbl_cv_unif_10 = final_labels_dict["8. + Voting đa mô hình: Cons. Vote Unif (LW, K=10)"]
+lbl_cw_lw_10 = final_labels_dict["10. + Tổ hợp Bagging: Consensus Ward (LW, K=10)"]
+
+co_lw_unif = consensus_voting_matrix(lw_base_10, weights=None)
+order_idx = np.argsort(lbl_cv_unif_10, kind="mergesort")
+co_sorted = co_lw_unif[np.ix_(order_idx, order_idx)]
+
+div_models = {
+    "Ward": lw_base_10[0],
+    "Complete": lw_base_10[1],
+    "KMeans_5D": lw_base_10[2],
+    "GMM_5D": lw_base_10[3],
+    "Spectral": lw_base_10[4],
+    "HardVote": lbl_hv_unif_10,
+    "ConsVote": lbl_cv_unif_10,
+    "ConsWard": lbl_cw_lw_10,
+}
+div_names = list(div_models.keys())
+ari_mat = np.zeros((len(div_names), len(div_names)))
+for r_i, n1 in enumerate(div_names):
+    for c_i, n2 in enumerate(div_names):
+        ari_mat[r_i, c_i] = adjusted_rand_score(div_models[n1], div_models[n2])
+ari_div_df = pd.DataFrame(ari_mat, index=div_names, columns=div_names)
+base_only_ari = ari_mat[:5, :5][np.triu_indices(5, k=1)]
+print(f"\n=== ĐA DẠNG 5 MÔ HÌNH CƠ SỞ (Ledoit-Wolf, K=10) ===")
+print("Trọng số Delta nội tại:", {n: round(float(w), 4) for n, w in zip(div_names[:5], lw_w_10)})
+print(f"ARI trung bình giữa 10 cặp mô hình cơ sở khác loại: {base_only_ari.mean():.4f} ± {base_only_ari.std():.4f}")
+
+fig, axes = plt.subplots(1, 2, figsize=(14.8, 5.8))
+im = axes[0].imshow(co_sorted, cmap="YlGnBu", vmin=0.0, vmax=1.0, aspect="auto")
+cbar = plt.colorbar(im, ax=axes[0], fraction=0.046, pad=0.04)
+cbar.set_label("Tỷ lệ đồng thuận bỏ phiếu S_ij", fontsize=9)
+sorted_lbls = lbl_cv_unif_10[order_idx]
+boundaries = np.where(np.diff(sorted_lbls) != 0)[0] + 0.5
+for b in boundaries:
+    axes[0].axhline(b, color="#DC2626", linewidth=0.8, alpha=0.75)
+    axes[0].axvline(b, color="#DC2626", linewidth=0.8, alpha=0.75)
+axes[0].set_title("(a) Ma trận đồng thuận Co-association (5 mô hình khác loại, LW K=10)", fontweight="bold")
+axes[0].set_xlabel("Thứ tự cổ phiếu sau sắp xếp cụm (98 mã)")
+axes[0].set_ylabel("Thứ tự cổ phiếu sau sắp xếp cụm (98 mã)")
+
+sns.heatmap(ari_div_df, annot=True, fmt=".2f", cmap="Blues", vmin=0.0, vmax=1.0,
+            linewidths=0.5, cbar_kws={"label": "Adjusted Rand Index (ARI)"}, ax=axes[1])
+axes[1].set_title("(b) Đa dạng phân hoạch giữa 5 mô hình cơ sở và các mô hình Voting", fontweight="bold")
+axes[1].tick_params(axis="x", rotation=30)
+axes[1].tick_params(axis="y", rotation=0)
+
+plt.tight_layout()
+p1 = FIG_DIR / "09_voting_consensus_matrix.png"
+p2 = REPORT_IMG_DIR / "hinh_voting_consensus_matrix.png"
 plt.savefig(p1, dpi=300, bbox_inches="tight")
 shutil.copyfile(p1, p2)
 plt.show()
@@ -514,12 +707,12 @@ print(f"Đã lưu biểu đồ: {p1}")"""))
     # =========================================================================
     # Cell 6: Markdown CV Grid Search & Ablation
     # =========================================================================
-    cells.append(nbf.v4.new_markdown_cell(r"""### Nhận xét Tối ưu siêu tham số & Nghiên cứu thành phần (Ablation Study)
-- **Kết quả Grid Search trên Train CV (42 cấu hình, 31 cấu hình khả thi `0 Singleton`):**
-  - **Quán quân điểm tổng hợp CV (`Composite = 0.9209`):** `Consensus Ward (RMT-MP)` tại **$K^* = 7$** đạt `CV Silhouette = 0.0413` (+62% so với Mốc 2), `CV Delta = +0.1602`, và `CV ARI = 0.7138` (+16% so với Mốc 2) mà vẫn giữ `0 Singleton`. Tuy nhiên từ $K \ge 8$, `RMT-MP` cắt phẳng nhiễu làm bật 1–5 cụm đơn lẻ (`Singleton`), vi phạm bộ lọc khả thi.
-  - **Cấu hình tối ưu giữ nguyên độ phân giải danh mục $K = 10$:** `Consensus Ward (Ledoit–Wolf)` kết hợp co rút ma trận nhẹ ($\hat{\delta} = 0.0144$) và tổ hợp 30 lần tái lấy mẫu khối, duy trì tuyệt đối **`0 Singleton`**, giữ cân bằng cụm cao (`Norm Entropy = 0.9212`) và nâng `CV ARI` lên vượt Mốc 2.
-- **Loại bỏ các cấu hình quá khớp / bất ổn:** `Spectral (RMT-MP)` tuy có `CV ARI` cao nhưng sinh tới **6 cụm đơn lẻ** và khi chiếu sang tập Test có `Test Silhouette = -0.0513` (quá khớp đồ thị Train). `GMM (PCA 5D)` giảm mạnh độ ổn định xuống `CV ARI = 0.5544`.
-- **Tổng quát hóa cấu trúc cụm trên tập Test (2025–2026):** Độ phân tách tương quan $\Delta$ suy giảm tự nhiên từ vùng $+0.15\text{--}0.17$ xuống $+0.10\text{--}0.13$ do chuyển pha thị trường 2025–2026, nhưng các mô hình Ward/Consensus giữ được $\Delta_{\text{test}} = +0.114\text{--}0.127$ cao hơn rõ rệt so với Baseline `KMeans_PCA_5D` (`+0.0939`)."""))
+    cells.append(nbf.v4.new_markdown_cell(r"""### Nhận xét Tối ưu siêu tham số, Học tổ hợp Voting & Nghiên cứu thành phần (Ablation Study)
+- **Kết quả Grid Search trên Train CV (`{Raw, Ledoit–Wolf, RMT-MP}` × 6 thuật toán × $K \in [6, 12]$):**
+  - **Quán quân điểm tổng hợp CV:** `Consensus Ward (RMT-MP)` tại **$K^* = 7$** vẫn dẫn đầu về hình học CV (`Composite`, `CV Silhouette = 0.0413`, `CV ARI = 0.7138 ± 0.1021`), nhưng từ $K \ge 8$, `RMT-MP` gây cụm đơn lẻ (`Singleton`).
+  - **Đóng góp của Heterogeneous Voting / Consensus Clustering (Học tổ hợp đa mô hình theo Bài 9):** Kết hợp 5 mô hình khác loại (*Ward, Complete, KMeans PCA 5D, GMM PCA 5D, Spectral*) trên ma trận `Ledoit–Wolf` tại $K=10$ duy trì tuyệt đối **`0 Singleton`**. Đặc biệt, `Consensus Voting Weighted` nâng độ ổn định phương sai CV ARI gọn hơn (độ lệch chuẩn giảm xuống `0.0950`), còn **`Hard Voting (Ledoit–Wolf, K=10)`** đạt độ phân tách ngoài mẫu **`Test Delta = +0.1229`** cao nhất trong nhóm $K=10$ không Singleton.
+- **Loại bỏ các cấu hình quá khớp / bất ổn:** `Spectral (RMT-MP)` sinh **6 cụm đơn lẻ** và tụt xuống `Test Silhouette = -0.0513`; `GMM (PCA 5D)` giảm mạnh `CV ARI` xuống `0.5662`.
+- **Đối chiếu lý thuyết Bài 9 (Ensemble Learning):** Mức tương đồng trung bình giữa 10 cặp của 5 mô hình cơ sở đạt mức vừa phải (tạo đa dạng thực chất để bỏ phiếu). Tuy nhiên, do `Ward` đã rất phù hợp với hình học mặt cầu $\mathbb{S}^{T-1}$ của khoảng cách Mantegna trong khi `GMM` và `Spectral` yếu hơn, tổ hợp đa mô hình giúp giảm phương sai ranh giới nhưng không mặc nhiên vượt trội `Consensus Ward (Bagging)` về cấu trúc phương sai nội cụm — đúng như kết luận thực nghiệm trong Bài 9 mục 9.2.1d."""))
 
     # =========================================================================
     # Cell 7: Out-of-Sample Portfolio Backtest (2025-2026)
@@ -609,8 +802,11 @@ def hrp_full_portfolio(corr_m: np.ndarray, cov_df: pd.DataFrame) -> pd.Series:
 # Danh sách các chiến lược Backtest trên tập Test (2025-2026)
 lbl_km5 = final_labels_dict["1. Baseline: KMeans (PCA 5D, K=10)"]
 lbl_m2 = final_labels_dict["2. Mốc 2: Ward (Raw, K=10)"]
-lbl_c_lw10 = final_labels_dict["7. + Tổ hợp: Consensus Ward (Ledoit-Wolf, K=10)"]
-lbl_c_rmt7 = final_labels_dict["8. Quán quân CV: Consensus Ward (RMT-MP, K=7)"]
+lbl_vh_lw10 = final_labels_dict["7. + Voting đa mô hình: Hard Vote Unif (LW, K=10)"]
+lbl_vc_lw10 = final_labels_dict["8. + Voting đa mô hình: Cons. Vote Unif (LW, K=10)"]
+lbl_vcw_lw10 = final_labels_dict["9. + Voting đa mô hình: Cons. Vote Wgt (LW, K=10)"]
+lbl_c_lw10 = final_labels_dict["10. + Tổ hợp Bagging: Consensus Ward (LW, K=10)"]
+lbl_c_rmt7 = final_labels_dict["11. Quán quân CV: Consensus Ward (RMT-MP, K=7)"]
 
 bt_records = []
 curves = {}
@@ -633,6 +829,11 @@ strategy_grid = [
     ("Mốc 2: Ward Raw (K=10)", lbl_m2, "Medoid", "EW", None),
     ("Mốc 2: Ward Raw (K=10)", lbl_m2, "Medoid", "InvVol", "Mốc 2 Ward Raw K10 [Medoid+InvVol]"),
     ("Mốc 2: Ward Raw (K=10)", lbl_m2, "Medoid", "MinVar", None),
+    ("Mốc 3 Voting: Hard Vote LW (K=10)", lbl_vh_lw10, "Medoid", "EW", None),
+    ("Mốc 3 Voting: Hard Vote LW (K=10)", lbl_vh_lw10, "Medoid", "InvVol", "Mốc 3 Hard Vote LW K10 [Medoid+InvVol]"),
+    ("Mốc 3 Voting: Hard Vote LW (K=10)", lbl_vh_lw10, "Medoid", "MinVar", None),
+    ("Mốc 3 Voting: Cons. Vote Unif LW (K=10)", lbl_vc_lw10, "Medoid", "InvVol", None),
+    ("Mốc 3 Voting: Cons. Vote Wgt LW (K=10)", lbl_vcw_lw10, "Medoid", "InvVol", None),
     ("Mốc 3 CV#1: Consensus RMT-MP (K=7)", lbl_c_rmt7, "Medoid", "EW", None),
     ("Mốc 3 CV#1: Consensus RMT-MP (K=7)", lbl_c_rmt7, "Medoid", "MinVar", "Mốc 3 CV#1 RMT+Cons K7 [Medoid+MinVar]"),
     ("Mốc 3 (K=10): Consensus LW (K=10)", lbl_c_lw10, "MaxSharpe", "EW", None),
@@ -692,14 +893,14 @@ axes[0].bar(x_ab - w_bar/2, ablation_df["train_delta"], width=w_bar, color="#256
 axes[0].bar(x_ab + w_bar/2, ablation_df["test_delta"], width=w_bar, color="#F97316", label="Out-of-Sample Test (2025–2026)")
 axes[0].set_xticks(x_ab)
 axes[0].set_xticklabels([f"M{i+1}" for i in range(len(ablation_df))], fontweight="bold")
-axes[0].set_xlabel("Mô hình trong Ablation Study (M1..M8)")
+axes[0].set_xlabel("Mô hình trong Ablation Study (M1..M11)")
 axes[0].set_ylabel("Độ tách biệt tương quan Δ = ρ_intra - ρ_inter")
 axes[0].set_title("(a) Tổng quát hóa cấu trúc phân tách tương quan (Train vs Test)", fontweight="bold")
 axes[0].legend(loc="upper left", fontsize=8.5)
 
 sel_comp = bt_df[bt_df["strategy"].str.contains(r"\[.*?\+EW\]")].copy()
-sel_labels = ["Mốc 2\nMaxSharpe+EW", "Mốc 2\nMinVol+EW", "Mốc 2\nMedoid+EW", "Mốc 3 CV#1\nMedoid+EW", "Mốc 3 LW10\nMaxSharpe+EW", "Mốc 3 LW10\nMedoid+EW"]
-sel_colors = ["#EF4444", "#F59E0B", "#3B82F6", "#0EA5E9", "#DC2626", "#10B981"]
+sel_labels = ["Mốc 2\nMaxSharpe+EW", "Mốc 2\nMinVol+EW", "Mốc 2\nMedoid+EW", "Voting Hard\nMedoid+EW", "Mốc 3 CV#1\nMedoid+EW", "Mốc 3 LW10\nMaxSharpe+EW", "Mốc 3 LW10\nMedoid+EW"]
+sel_colors = ["#EF4444", "#F59E0B", "#3B82F6", "#6366F1", "#0EA5E9", "#DC2626", "#10B981"]
 axes[1].bar(np.arange(len(sel_comp)), sel_comp["cum_ret"] * 100, color=sel_colors, edgecolor="black", alpha=0.88)
 axes[1].axhline(0, color="black", linewidth=1.0)
 axes[1].axhline(st_vn100["cum_ret"] * 100, color="purple", linestyle="--", linewidth=1.4, label=f"VN100 EW ({st_vn100['cum_ret']*100:+.2f}%)")
@@ -730,8 +931,9 @@ axes[0].plot(dates_te, mc_p50, color="#64748B", linestyle=":", linewidth=1.6, la
 plot_styles = {
     "VN100 EW (98 mã)": ("#1E293B", "--", 1.8),
     "Baseline KMeans5D [Medoid+InvVol]": ("#F59E0B", "-.", 1.8),
+    "Mốc 3 Hard Vote LW K10 [Medoid+InvVol]": ("#6366F1", "-", 2.0),
     "Mốc 2 Ward Raw K10 [Medoid+InvVol]": ("#2563EB", "-", 2.0),
-    "Mốc 3 CV#1 RMT+Cons K7 [Medoid+MinVar]": ("#8B5CF6", "-", 1.9),
+    "Mốc 3 CV#1 RMT+Cons K7 [Medoid+MinVar]": ("#8B5CF6", ":", 1.9),
     "Mốc 3 Consensus LW K10 [Medoid+InvVol]": ("#059669", "-", 2.6),
     "Mốc 3 Consensus LW K10 [Medoid+MinVar]": ("#10B981", "--", 2.0),
 }
@@ -764,12 +966,11 @@ print(f"Đã lưu biểu đồ: {p1}")"""))
     # Cell 8: Markdown Backtest Analysis
     # =========================================================================
     cells.append(nbf.v4.new_markdown_cell(r"""### Nhận xét Tổng quát hóa & Backtest Out-of-Sample (2025–2026)
-- **Phát hiện 1 – Tổng quát hóa cấu trúc phân cụm:** Mọi phương pháp đều giữ được $\Delta_{\text{test}} > 0$ trên tập kiểm thử độc lập 2025–2026; đặc biệt các cấu hình Ward/Consensus (`+0.110` đến `+0.127`) vượt trội Baseline `KMeans_PCA_5D` (`+0.094`).
+- **Phát hiện 1 – Tổng quát hóa cấu trúc phân cụm:** Mọi phương pháp đều giữ được $\Delta_{\text{test}} > 0$ trên tập kiểm thử độc lập 2025–2026; đặc biệt `Hard Voting (Ledoit–Wolf, K=10)` đạt $\Delta_{\text{test}} = +0.1229$ cao nhất trong nhóm mô hình $0$ Singleton tại $K=10$, vượt Baseline `KMeans_PCA_5D` (`+0.0939`).
 - **Phát hiện 2 – Chọn đại diện `Medoid` khắc phục hoàn toàn bẫy Mean-Reversion:** Chọn cổ phiếu theo lợi suất/Sharpe quá khứ (`MaxSharpe`) thua lỗ nặng (`-20.7%` đến `-24.2%`) do các cổ phiếu tăng nóng 2022–2024 đảo chiều ở 2025–2026. Ngược lại, chọn **Medoid (tâm hình học cụm trong không gian Mantegna)** giữ cấu trúc rủi ro thuần túy và đạt hiệu suất dương ổn định.
-- **Phát hiện 3 – So sánh định lượng trên Test (2025–2026):**
-  - `Consensus Ward (Ledoit–Wolf, K=10)` kết hợp `[Medoid + InvVol]` đạt **Lợi suất tích lũy `+33.07%`** (`AnnRet = +17.47%`, `Sharpe = 0.610`, `MDD = -18.07%`), vượt trội **Mốc 2 Ward Raw** (`+29.10%`, `Sharpe = 0.517`, `MDD = -18.83%`), **VN100 Equal-Weighted** (`+9.28%`, `Sharpe = 0.030`, `MDD = -21.28%`), và **Monte Carlo 1.000 danh mục ngẫu nhiên** (`AnnRet = +4.96% ± 9.71%`, `Sharpe = 0.016 ± 0.432`).
-  - Biến thể `[Medoid + MinVar]` của `Consensus Ward (Ledoit–Wolf, K=10)` giảm `MDD` xuống mức thấp nhất toàn bảng chỉ **`-15.99%`** (`Sharpe = 0.564`, `Vol = 20.64%`).
-  - Quán quân CV thuần túy `Consensus Ward (RMT-MP, K=7)` với `[Medoid + MinVar]` vẫn vượt trội thị trường (`+18.88%`, `Sharpe = 0.274` vs `0.030` của VN100), nhưng kém hơn cấu hình `K=10` do $K=7$ gộp quá nhiều mã vào siêu cụm 30 mã, làm giảm độ phân giải đa dạng hóa. Do đó, đánh đổi tổng thể giữa **độ ổn định CV, không Singleton, và hiệu quả đa dạng hóa Out-of-Sample** khẳng định **`Consensus Ward (Ledoit–Wolf, K=10) + Medoid`** là lựa chọn tối ưu cho ứng dụng danh mục."""))
+- **Phát hiện 3 – So sánh định lượng giữa Heterogeneous Voting và Homogeneous Bagging (`Consensus Ward`) trên Test:**
+  - `Hard Voting (Ledoit–Wolf, K=10) [Medoid + InvVol]` đạt **lợi suất tích lũy `+19.47%`** (`Sharpe = 0.279`, `MDD = -20.91%`), vượt trội rõ rệt so với `VN100 Equal-Weighted` (`+9.28%`, `Sharpe = 0.030`), `Monte Carlo 1.000 danh mục ngẫu nhiên` (`+9.87%`, `Sharpe = 0.022 ± 0.430`) và `Baseline KMeans5D` (`+11.33%`, `Sharpe = 0.071`).
+  - Tuy nhiên, `Consensus Ward (Ledoit–Wolf, K=10)` (tổ hợp Bagging đồng nhất trên mô hình tối ưu phương sai Ward) vẫn dẫn đầu toàn bảng với **`+33.07%`** (`AnnRet = +17.47%`, `Sharpe = 0.610`, `MDD = -18.07%`), và biến thể `[Medoid + MinVar]` giữ `MDD` thấp nhất bảng ở `-15.99%`. Lý do là việc cho các mô hình yếu hơn trên hình học Mantegna (`GMM`, `Spectral`) cùng bỏ phiếu làm nhiễu nhẹ ranh giới các cụm phòng thủ, minh họa trực tiếp nguyên lý thực nghiệm của Bài 9 về giới hạn của Voting khi một họ mô hình đơn đã phù hợp vượt trội với cấu trúc dữ liệu."""))
 
     # =========================================================================
     # Cell 9: Export Artifacts (CSV & JSON)
@@ -799,6 +1000,13 @@ summary_nb09 = {
         "total_configs": int(len(grid_df)),
         "feasible_configs": int(len(feas_df)),
         "top_cv_config": feas_df.sort_values("composite_cv", ascending=False).iloc[0][["corr_mode", "algorithm", "K", "cv_sil_mean", "cv_delta_mean", "cv_ari_mean", "composite_cv"]].to_dict(),
+    },
+    "voting_ensemble_diversity": {
+        "base_models": div_names[:5],
+        "delta_weights_lw_k10": {n: round(float(w), 4) for n, w in zip(div_names[:5], lw_w_10)},
+        "base_pairwise_ari_mean": round(float(base_only_ari.mean()), 4),
+        "base_pairwise_ari_std": round(float(base_only_ari.std()), 4),
+        "ari_matrix": ari_div_df.round(4).to_dict(),
     },
     "ablation_table": ablation_df.round(4).to_dict(orient="records"),
     "backtest_table": bt_df.round(4).to_dict(orient="records"),
@@ -838,11 +1046,11 @@ print("10 mã đại diện mô hình cuối (Consensus LW K=10 Medoid):", dict(
 ### Kết quả phân tích dữ liệu chính
 - **RMT Marchenko–Pastur:** Tách được 4 trị riêng tín hiệu ($\lambda > 1.8609$) khỏi 94 trị riêng nhiễu.
 - **Kiểm định tổng quát hóa:** Mọi biến thể Ward/Consensus đều duy trì $\Delta_{\text{test}} > +0.11$ cao hơn Baseline `KMeans_PCA_5D` (`+0.0939`).
-- **Ấn phẩm xuất bản:** 4 bộ biểu đồ PNG (`09_rmt_eigenvalues_and_errors.png`, `09_cv_grid_search_ablation.png`, `09_generalization_train_vs_test.png`, `09_out_of_sample_backtest.png`) và 4 tệp số liệu (`nb09_grid_search_cv.csv`, `nb09_ablation_cv.csv`, `nb09_backtest_metrics.csv`, `nb09_summary.json`).
+- **Ấn phẩm xuất bản:** 5 bộ biểu đồ PNG (`09_rmt_eigenvalues_and_errors.png`, `09_cv_grid_search_ablation.png`, `09_voting_consensus_matrix.png`, `09_generalization_train_vs_test.png`, `09_out_of_sample_backtest.png`) và 4 tệp số liệu (`nb09_grid_search_cv.csv`, `nb09_ablation_cv.csv`, `nb09_backtest_metrics.csv`, `nb09_summary.json`).
 
 ### Nhận định & Hướng đi tiếp theo
-- **Hoàn thành trọn vẹn thực nghiệm Mốc 3 (Bài kiểm tra số 3):** Toàn bộ số liệu từ Train CV đến Out-of-Sample Backtest đều được tái lập xác định (`random_state=42`) và không rò rỉ dữ liệu Test.
-- **Bước kế tiếp:** Tích hợp kết quả và 4 biểu đồ của Notebook 09 vào **Chương 6** của báo cáo master [Bao_cao_KT1_Nhom_StockClustering.tex](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/docs/report/Bao_cao_KT1_Nhom_StockClustering.tex), cập nhật Bảng tự đánh giá Mốc 3 và Phụ lục A/B."""))
+- **Hoàn thành trọn vẹn thực nghiệm Mốc 3 (Bài kiểm tra số 3) kèm đối chứng Voting / Consensus Clustering:** Toàn bộ số liệu từ Train CV đến Out-of-Sample Backtest đều được tái lập xác định (`random_state=42`) và không rò rỉ dữ liệu Test.
+- **Bước kế tiếp:** Cập nhật kết quả Heterogeneous Voting / Consensus Clustering và biểu đồ `hinh_voting_consensus_matrix.png` vào **Chương 6** của báo cáo LaTeX [docs/report/main.tex](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/docs/report/main.tex)."""))
 
     nb.cells = cells
     with open(NB_PATH, "w", encoding="utf-8") as f:

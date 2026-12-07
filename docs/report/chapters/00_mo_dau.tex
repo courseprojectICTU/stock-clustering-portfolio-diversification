@@ -39,7 +39,7 @@ Báo cáo tập trung thực hiện chuỗi nhiệm vụ từ khảo sát bài t
   \item \path{06_algorithm_selection_hierarchical_vs_kmeans.ipynb}: Đối chứng $K$-Means phẳng, phân cấp chia dần và phân cấp gộp dần.
   \item \path{07_hierarchical_clustering_linkages.ipynb}: So sánh 4 tiêu chí liên kết, quét số cụm $K$, đối chứng 2 Baseline và phân tích mẫu ranh giới.
   \item \texttt{08\_stability\_and\_sector.ipynb}: Đánh giá độ ổn định liên pha qua ARI và đối chiếu phân ngành ICB.
-  \item \texttt{09\_portfolio\_backtest.ipynb}: Khử nhiễu tương quan, tổ hợp Consensus Ward, tối ưu siêu tham số trên Train CV, Ablation Study và Backtest Out-of-Sample giai đoạn 2025--2026.
+  \item \texttt{09\_portfolio\_backtest.ipynb}: Khử nhiễu tương quan, tổ hợp Consensus Ward và Voting / Consensus Clustering đa mô hình, tối ưu siêu tham số trên Train CV, Ablation Study và Backtest Out-of-Sample giai đoạn 2025--2026.
 \end{itemize}
 
 \section*{5. Bố cục báo cáo}
@@ -50,6 +50,6 @@ Nội dung báo cáo tính đến hết Mốc 3 được trình bày trong 6 ch�
   \item \textbf{Chương 3. Tiền xử lý dữ liệu và chuẩn bị cho mô hình:} Xử lý dữ liệu khuyết bằng Forward-fill, lọc 68 ngày nghỉ lễ, chiến lược chia Train/Test theo chu kỳ và nguyên tắc chống rò rỉ dữ liệu.
   \item \textbf{Chương 4. Thực nghiệm phân cụm và so sánh đối chứng mô hình:} Đối chứng các thuật toán phân cụm, thiết lập 2 mô hình cơ sở (Baseline PCA 5D/45D), thực nghiệm 4 tiêu chí liên kết, chứng minh đẳng thức mặt cầu $\mathbb{S}^{T-1}$, quét $K \in [3, 15]$ chốt $K^*=10$, kiểm định Block Sub-sampling ($B=30$) và phân tích lỗi mẫu ranh giới.
   \item \textbf{Chương 5. Đánh giá độ ổn định liên pha và đối chiếu phân ngành ICB:} Đánh giá độ ổn định liên pha qua 3 chu kỳ (2022, 2023, 2024) bằng ARI, đối chiếu định lượng với các nhóm ngành ICB ($NMI=0.5339$, Purity $= 56.12\%$) và phân tích 3 hình thái cụm tài chính đặc thù.
-  \item \textbf{Chương 6. Tối ưu hóa, cải tiến mô hình và ứng dụng danh mục đầu tư:} Phân tích hạn chế mô hình Mốc 2, khử nhiễu RMT Marchenko--Pastur và Ledoit--Wolf Shrinkage, thử nghiệm Consensus Ward, Spectral và GMM, Grid Search trên Train CV, Ablation Study, và kiểm thử tổng quát hóa Out-of-Sample trên 447 phiên Test (2025--2026).
+  \item \textbf{Chương 6. Tối ưu hóa, cải tiến mô hình và ứng dụng danh mục đầu tư:} Phân tích hạn chế mô hình Mốc 2, khử nhiễu RMT Marchenko--Pastur và Ledoit--Wolf Shrinkage, thử nghiệm Consensus Ward, Voting / Consensus Clustering đa mô hình, Spectral và GMM, Grid Search trên Train CV, Ablation Study, và kiểm thử tổng quát hóa Out-of-Sample trên 447 phiên Test (2025--2026).
 \end{itemize}
 Cuối báo cáo là phần Kết luận và hướng phát triển, Tài liệu tham khảo và các Phụ lục hướng dẫn thực nghiệm.
