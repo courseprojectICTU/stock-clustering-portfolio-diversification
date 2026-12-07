@@ -677,6 +677,26 @@ print(f"\n=== ĐA DẠNG 5 MÔ HÌNH CƠ SỞ (Ledoit-Wolf, K=10) ===")
 print("Trọng số Delta nội tại:", {n: round(float(w), 4) for n, w in zip(div_names[:5], lw_w_10)})
 print(f"ARI trung bình giữa 10 cặp mô hình cơ sở khác loại: {base_only_ari.mean():.4f} ± {base_only_ari.std():.4f}")
 
+# In trực tiếp bảng 10 cụm cuối cùng của Consensus Clustering (Voting_Cons_Unif, Ledoit-Wolf, K=10)
+def build_cluster_summary_table(labels: np.ndarray, dist_ref: np.ndarray) -> pd.DataFrame:
+    rows = []
+    for c in sorted(np.unique(labels)):
+        idx = np.where(labels == c)[0]
+        c_syms = [symbols[i] for i in idx]
+        sub_d = dist_ref[np.ix_(idx, idx)]
+        medoid = c_syms[int(np.argmin(sub_d.mean(axis=1)))]
+        rows.append({
+            "Cụm": int(c) + 1,
+            "Số mã": len(c_syms),
+            "Medoid": medoid,
+            "Danh sách mã cổ phiếu": ", ".join(c_syms),
+        })
+    return pd.DataFrame(rows)
+
+cons_vote_table_df = build_cluster_summary_table(lbl_cv_unif_10, dist_raw)
+print("\n=== BẢNG PHÂN CỤM CUỐI CÙNG: CONSENSUS CLUSTERING (5 MÔ HÌNH, LEDOIT-WOLF, K=10) ===")
+print(cons_vote_table_df.to_string(index=False))
+
 fig, axes = plt.subplots(1, 2, figsize=(14.8, 5.8))
 im = axes[0].imshow(co_sorted, cmap="YlGnBu", vmin=0.0, vmax=1.0, aspect="auto")
 cbar = plt.colorbar(im, ax=axes[0], fraction=0.046, pad=0.04)
@@ -979,6 +999,27 @@ print(f"Đã lưu biểu đồ: {p1}")"""))
 ablation_df.to_csv(TRAIN_DIR / "nb09_ablation_cv.csv", index=False, encoding="utf-8")
 bt_df.to_csv(TEST_DIR / "nb09_backtest_metrics.csv", index=False, encoding="utf-8")
 
+# Xuất bảng phân cụm đầy đủ 98 mã cho Consensus Clustering (Voting) & Consensus Ward (LW, K=10)
+lbl_cv_wgt_10 = final_labels_dict["9. + Voting đa mô hình: Cons. Vote Wgt (LW, K=10)"]
+sil_cons_vote = silhouette_samples(dist_raw, lbl_cv_unif_10, metric="precomputed")
+medoids_cons_vote = set(cons_vote_table_df["Medoid"].tolist())
+medoids_cons_ward = set(bt_df.loc[bt_df["strategy"] == "Mốc 3 (K=10): Consensus LW (K=10) [Medoid+InvVol]", "reps"].values[0].split(","))
+
+clusters_export_df = pd.DataFrame({
+    "symbol": symbols,
+    "sector": clusters_m2.loc[symbols, "sector"].values,
+    "group": clusters_m2.loc[symbols, "group"].values,
+    "cons_vote_unif_cluster": (lbl_cv_unif_10 + 1).astype(int),
+    "cons_vote_wgt_cluster": (lbl_cv_wgt_10 + 1).astype(int),
+    "hard_vote_unif_cluster": (lbl_hv_unif_10 + 1).astype(int),
+    "cons_ward_lw_cluster": (lbl_cw_lw_10 + 1).astype(int),
+    "ward_raw_m2_cluster": clusters_m2.loc[symbols, "cluster_id"].astype(int).values,
+    "silhouette_cons_vote": np.round(sil_cons_vote, 4),
+    "is_medoid_cons_vote": [s in medoids_cons_vote for s in symbols],
+    "is_medoid_cons_ward": [s in medoids_cons_ward for s in symbols],
+}).sort_values(["cons_vote_unif_cluster", "symbol"]).reset_index(drop=True)
+clusters_export_df.to_csv(TRAIN_DIR / "nb09_consensus_clusters.csv", index=False, encoding="utf-8")
+
 # Lưu bảng 10 cổ phiếu đại diện của Mô hình cuối Consensus Ward (Ledoit-Wolf, K=10)
 w_iv_final = (1.0 / ann_vol_tr[bt_df.loc[bt_df["strategy"] == "Mốc 3 (K=10): Consensus LW (K=10) [Medoid+InvVol]", "reps"].values[0].split(",")].values)
 w_iv_final /= w_iv_final.sum()
@@ -1029,7 +1070,7 @@ summary_nb09 = {
 with open(TEST_DIR / "nb09_summary.json", "w", encoding="utf-8") as f:
     json.dump(summary_nb09, f, ensure_ascii=False, indent=2)
 
-print("Đã xuất đầy đủ kết quả: nb09_grid_search_cv.csv, nb09_ablation_cv.csv, nb09_backtest_metrics.csv, nb09_summary.json")
+print("Đã xuất đầy đủ kết quả: nb09_grid_search_cv.csv, nb09_ablation_cv.csv, nb09_consensus_clusters.csv, nb09_backtest_metrics.csv, nb09_summary.json")
 print("10 mã đại diện mô hình cuối (Consensus LW K=10 Medoid):", dict(zip(final_reps, summary_nb09["final_portfolio_consensus_lw_k10"]["invvol_weights"])))"""))
 
     # =========================================================================
@@ -1046,7 +1087,7 @@ print("10 mã đại diện mô hình cuối (Consensus LW K=10 Medoid):", dict(
 ### Kết quả phân tích dữ liệu chính
 - **RMT Marchenko–Pastur:** Tách được 4 trị riêng tín hiệu ($\lambda > 1.8609$) khỏi 94 trị riêng nhiễu.
 - **Kiểm định tổng quát hóa:** Mọi biến thể Ward/Consensus đều duy trì $\Delta_{\text{test}} > +0.11$ cao hơn Baseline `KMeans_PCA_5D` (`+0.0939`).
-- **Ấn phẩm xuất bản:** 5 bộ biểu đồ PNG (`09_rmt_eigenvalues_and_errors.png`, `09_cv_grid_search_ablation.png`, `09_voting_consensus_matrix.png`, `09_generalization_train_vs_test.png`, `09_out_of_sample_backtest.png`) và 4 tệp số liệu (`nb09_grid_search_cv.csv`, `nb09_ablation_cv.csv`, `nb09_backtest_metrics.csv`, `nb09_summary.json`).
+- **Ấn phẩm xuất bản:** 5 bộ biểu đồ PNG (`09_rmt_eigenvalues_and_errors.png`, `09_cv_grid_search_ablation.png`, `09_voting_consensus_matrix.png`, `09_generalization_train_vs_test.png`, `09_out_of_sample_backtest.png`) và 5 tệp số liệu (`nb09_grid_search_cv.csv`, `nb09_ablation_cv.csv`, `nb09_consensus_clusters.csv`, `nb09_backtest_metrics.csv`, `nb09_summary.json`).
 
 ### Nhận định & Hướng đi tiếp theo
 - **Hoàn thành trọn vẹn thực nghiệm Mốc 3 (Bài kiểm tra số 3) kèm đối chứng Voting / Consensus Clustering:** Toàn bộ số liệu từ Train CV đến Out-of-Sample Backtest đều được tái lập xác định (`random_state=42`) và không rò rỉ dữ liệu Test.
