@@ -1,0 +1,36 @@
+\begin{titlepage}
+  \begin{tikzpicture}[remember picture,overlay]
+    \draw[line width=2.2pt]
+      ($(current page.north west)+(2.4cm,-1.6cm)$) rectangle
+      ($(current page.south east)+(-1.4cm,1.6cm)$);
+    \draw[line width=0.6pt]
+      ($(current page.north west)+(2.55cm,-1.75cm)$) rectangle
+      ($(current page.south east)+(-1.55cm,1.75cm)$);
+  \end{tikzpicture}\par\vspace*{-\baselineskip}
+  \centering\setstretch{1.2}
+  {\fontsize{13}{18}\selectfont\bfseries \truong\par}
+  {\fontsize{14}{18}\selectfont\bfseries \khoa\par}
+  \vspace{2pt}\rule{0.35\textwidth}{0.8pt}\par
+  \vspace{1.0cm}
+  \IfFileExists{images/logo_ictu.jpg}
+    {\includegraphics[width=3.2cm]{logo_ictu.jpg}}
+    {\khunghinh{3.2cm}{3.2cm}{Logo\\ICTU}}\par
+  \vspace{0.8cm}
+  {\fontsize{18}{24}\selectfont\bfseries \loaibaocao\par}
+  \vspace{4pt}
+  {\fontsize{15}{20}\selectfont\bfseries HỌC PHẦN: \MakeUppercase{\hocphan}\par}
+  \vspace{0.8cm}
+  {\fontsize{13}{17}\selectfont ĐỀ TÀI:\par}
+  \vspace{4pt}
+  {\fontsize{16}{22}\selectfont\bfseries \tendetai\par}
+  \vfill
+  \begin{tabular}{@{}l@{\hspace{0.6cm}}l@{}}
+    \textbf{Giảng viên hướng dẫn:} & \giangvien \\
+    \textbf{Lớp học phần:}         & \lophocphan \\
+    \textbf{Nhóm thực hiện:}       & \nhom \\
+                                   & \svAten\ -- \svAma \\
+                                   & \svBten\ -- \svBma \\
+  \end{tabular}\par
+  \vspace{1.2cm}
+  {\bfseries \diadiem, \thoigian\par}
+\end{titlepage}

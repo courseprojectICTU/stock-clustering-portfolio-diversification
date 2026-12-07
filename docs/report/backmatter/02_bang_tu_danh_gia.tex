@@ -1,0 +1,109 @@
+\unnumberedchapter{BẢNG TỰ ĐÁNH GIÁ THEO TIÊU CHÍ CHẤM}
+
+Nhóm sinh viên tự rà soát, đối chiếu toàn bộ các sản phẩm mã nguồn, dữ liệu thực nghiệm và nội dung báo cáo với các tiêu chí chấm điểm của giảng viên theo Bảng~\ref{tab:tudanhgia_kt1} (Mốc 1), Bảng~\ref{tab:tudanhgia_kt2} (Mốc 2) và Bảng~\ref{tab:tudanhgia_kt3} (Mốc 3).
+
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.15}
+\setlength{\extrarowheight}{1pt}
+\begin{xltabular}{\textwidth}{|>{\centering\arraybackslash}p{0.8cm}|p{3.2cm}|X|>{\centering\arraybackslash}p{1.2cm}|>{\centering\arraybackslash}p{1.2cm}|}
+  \caption{Bảng tự đánh giá kết quả thực hiện Mốc 1 (Tuần 4)} \label{tab:tudanhgia_kt1} \\
+  \hline
+  \rowcolor{black!8}\textbf{TC} & \textbf{Tiêu chí đánh giá} & \textbf{Minh chứng cụ thể trong báo cáo và hệ thống mã nguồn} & \textbf{Điểm tối đa} & \textbf{Nhóm tự chấm} \\ \hline
+  \endfirsthead
+
+  \multicolumn{5}{l}{\textit{(Tiếp theo Bảng \ref{tab:tudanhgia_kt1})}} \\[4pt] \hline
+  \rowcolor{black!8}\textbf{TC} & \textbf{Tiêu chí đánh giá} & \textbf{Minh chứng cụ thể trong báo cáo và hệ thống mã nguồn} & \textbf{Điểm tối đa} & \textbf{Nhóm tự chấm} \\ \hline
+  \endhead
+
+  \hline
+  \endfoot
+
+  \hline
+  \endlastfoot
+
+  1 & Phát biểu bài toán học máy & Mục 1.2 Chương 1: Định dạng chuẩn Mitchell $(T, E, P)$, xác định đúng bài toán phân cụm không giám sát, đơn vị mẫu 98 mã VN100, đầu vào ma trận Mantegna $98 \times 98$, đầu ra nhãn cụm. & 1,0 & 1,0 \\ \hline
+  2 & Mục tiêu và tiêu chí thành công & Mục 1.3 Chương 1, Bảng~\ref{tab:muctieu_chiso}: Bảng mục tiêu -- chỉ số đầy đủ mức tham chiếu: Silhouette $\ge 0.25$, CCC $\ge 0.70$, ARI $\ge 0.40$, Sharpe $\ge 1.0$, MDD. & 1,0 & 1,0 \\ \hline
+  3 & Nguồn và mô tả dữ liệu & Mục 2.1 \& 2.2 Chương 2: Nguồn API vnstock/TCBS, điều kiện phi thương mại, $1.187$ phiên, 98 mã, Bảng~\ref{tab:tudien} từ điển 8 đặc trưng tài chính, metadata 11 ngành ICB. & 1,0 & 1,0 \\ \hline
+  4 & Khảo sát thống kê và phân bố & Mục 2.3, 2.4, 2.5 Chương 2: Thống kê mô tả đầy đủ, Hình~\ref{fig:clean_price}, \ref{fig:returns_qq}, \ref{fig:risk_return}, kiểm định Jarque-Bera $p < 0.001$, Kurtosis = 3.86 (đuôi béo), kèm nhận xét chi tiết cho từng biểu đồ. & 1,0 & 1,0 \\ \hline
+  5 & Phân tích quan hệ đặc trưng & Mục 2.6 Chương 2, Hình~\ref{fig:train_corr_heatmap}, \ref{fig:train_dist_heatmap}: Ma trận Pearson và Mantegna, rút ra 4 nhận xét cốt lõi về hiệu ứng thị trường, liên kết ngành và tính chất mêtric. & 1,0 & 1,0 \\ \hline
+  6 & Phát hiện vấn đề chất lượng dữ liệu & Mục 3.1 Chương 3, Bảng~\ref{tab:chatluong}: Định lượng chi tiết 2 mã thiếu niên yết (VTP, NAB), 68 ngày nghỉ lễ sàn HOSE, 48 ô khuyết rải rác và rủi ro Look-ahead bias. & 1,0 & 1,0 \\ \hline
+  7 & Xử lý vấn đề chất lượng dữ liệu & Mục 3.2 \& 3.3 Chương 3, Bảng~\ref{tab:sosanh_truocsau}: Lọc 2 mã, bỏ ngày lễ, điền khuyết Forward-fill có lý do rõ ràng, kèm bảng so sánh trước ($1.255 \times 100$) và sau ($1.187 \times 98$). & 1,0 & 1,0 \\ \hline
+  8 & Chuẩn bị dữ liệu cho mô hình & Mục 3.4, 3.5, 3.6 Chương 3: Trích chọn lợi suất logarit, chia Train (2022--2024: 62.3\%) và Test (2025--2026: 37.7\%) theo thời gian, ma trận tương quan và khoảng cách chỉ fit trên tập Train. & 1,0 & 1,0 \\ \hline
+  9 & Lựa chọn và lý giải phương pháp & Mục 1.4 \& 1.5 Chương 1: Lý giải chọn Hold-out chuỗi thời gian thay vì $K$-Fold, cơ sở lý thuyết RMT ($Q = 7.54 \gg 1$), và các chỉ số Silhouette, CCC, ARI, Sharpe, MDD. & 1,0 & 1,0 \\ \hline
+  10 & Vấn đáp và thực hành cá nhân & Phụ lục A: Hướng dẫn cấu trúc notebook thực nghiệm với mã nguồn chuẩn mực, độc lập đường dẫn, sẵn sàng chạy trực tiếp và trả lời vấn đáp tại chỗ. & 1,0 & 1,0 \\ \hline
+  \multicolumn{3}{|c|}{\textbf{TỔNG ĐIỂM TỰ ĐÁNH GIÁ MỐC 1}} & \textbf{10,0} & \textbf{10,0} \\
+\end{xltabular}
+\endgroup
+
+\vspace{0.4cm}
+
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.15}
+\setlength{\extrarowheight}{1pt}
+\begin{xltabular}{\textwidth}{|>{\centering\arraybackslash}p{0.8cm}|p{3.2cm}|X|>{\centering\arraybackslash}p{1.2cm}|>{\centering\arraybackslash}p{1.2cm}|}
+  \caption{Bảng tự đánh giá kết quả thực hiện Mốc 2 (Tuần 6)} \label{tab:tudanhgia_kt2} \\
+  \hline
+  \rowcolor{black!8}\textbf{TC} & \textbf{Tiêu chí đánh giá} & \textbf{Minh chứng cụ thể trong báo cáo và hệ thống mã nguồn} & \textbf{Điểm tối đa} & \textbf{Nhóm tự chấm} \\ \hline
+  \endfirsthead
+
+  \multicolumn{5}{l}{\textit{(Tiếp theo Bảng \ref{tab:tudanhgia_kt2})}} \\[4pt] \hline
+  \rowcolor{black!8}\textbf{TC} & \textbf{Tiêu chí đánh giá} & \textbf{Minh chứng cụ thể trong báo cáo và hệ thống mã nguồn} & \textbf{Điểm tối đa} & \textbf{Nhóm tự chấm} \\ \hline
+  \endhead
+
+  \hline
+  \endfoot
+
+  \hline
+  \endlastfoot
+
+  1 & Lựa chọn thuật toán phù hợp & Mục 4.1 Chương 4, Bảng~\ref{tab:sosanh_3_truongphai}, Hình~\ref{fig:kmeans_vs_hierarchical}: So sánh khách quan các thuật toán phân cụm ($K$-Means phẳng vs Phân cấp chia dần DIANA vs Phân cấp gộp Bottom-Up), chứng minh tính tất định $ARI \equiv 1.0$ và khả năng gom hạt nhân đồng ngành từ đáy. & 1,0 & 1,0 \\ \hline
+  2 & Mô hình cơ sở (Baseline) & Mục 4.2 Chương 4: Xây dựng 2 mô hình cơ sở rõ ràng (\path{KMeans_PCA_5D} giữ $30.50\%$ phương sai và \path{KMeans_PCA_45D} giữ $80.34\%$ phương sai theo RMT) cùng bảng đối chứng định lượng. & 1,0 & 1,0 \\ \hline
+  3 & Quy trình huấn luyện & Mục 4.3 Chương 4: Tổ chức pipeline khép kín, fit ma trận tương quan và khoảng cách Mantegna thuần túy trên tập Train (739 phiên), cách ly tuyệt đối tập Test, cố định seed (\texttt{random\_state=42}). & 1,0 & 1,0 \\ \hline
+  4 & Cài đặt mô hình bằng Python & Mục 4.3 Chương 4 \& Phụ lục A: Toàn bộ mã nguồn chạy được trơn tru trên Python, sử dụng đúng thư viện \texttt{scipy}, \texttt{scikit-learn}, tích hợp cơ chế tự động dò tìm \texttt{PROJECT\_ROOT} độc lập đường dẫn. & 1,0 & 1,0 \\ \hline
+  5 & Huấn luyện và kiểm thử đúng phương pháp & Mục 4.6 Chương 4, Bảng~\ref{tab:sosanh_baseline_subsampling}, Hình~\ref{fig:proposed_vs_baselines}: Kiểm định bằng Block Sub-sampling $B=30$ khối ngẫu nhiên trên tập Train, báo cáo đầy đủ trung bình và độ lệch chuẩn ($\Delta = +0.1398 \pm 0.0114$, Silhouette $= +0.0317 \pm 0.0037$). & 1,0 & 1,0 \\ \hline
+  6 & Đánh giá bằng chỉ số phù hợp & Mục 4.4, 4.5, 4.6 Chương 4, Bảng~\ref{tab:k_sweep_ward}, Hình~\ref{fig:dendrogram_4_linkages}, \ref{fig:k_sweep_4_linkages}, \ref{fig:clustermap_optimal}, \ref{fig:pca2d_optimal}: Đánh giá đa chiều qua Cophenetic CCC, Silhouette, $\Delta$, Entropy chuẩn, bảng chéo ICB, Clustermap và PCA 2D. & 1,0 & 1,0 \\ \hline
+  7 & Phân tích kết quả dự đoán (Phân tích lỗi) & Mục 4.7 Chương 4, Bảng~\ref{tab:mau_ranh_gioi}: Thống kê 46 mã Silhouette âm và phân tích 6 mã vùng ranh giới âm sâu nhất (\texttt{TCB, SBT, CTD, VCB, VIX, SSB}) theo nguyên nhân kinh tế. & 1,0 & 1,0 \\ \hline
+  8 & Giải thích nguyên lý thuật toán & Mục 4.4 \& 4.5 Chương 4: Trình bày hàm mục tiêu phương sai gia tăng Ward ESS, chứng minh toán học đẳng thức mặt cầu $\mathbb{S}^{T-1}$ ($d_E \equiv d_M$, sai số $3.77 \times 10^{-15}$), giải thích vai trò siêu tham số $K$ và Linkage. & 1,0 & 1,0 \\ \hline
+  9 & Giải thích hoạt động của mô hình trên dữ liệu & Mục 4.1 \& 4.6 Chương 4, Chương 5: Lý giải vì sao Ward vượt trội $K$-Means gần 2 lần về $\Delta$ (nhận diện hạt nhân \texttt{HSG-NKG}, \texttt{DCM-DPM}, tránh bẫy nghịch lý tương quan và bẫy Singleton). & 1,0 & 1,0 \\ \hline
+  10 & Thực hành cá nhân tại chỗ & Phụ lục A: Hướng dẫn cấu trúc hệ sinh thái notebook thực nghiệm, sẵn sàng thao tác trực tiếp, đổi siêu tham số, đổi linkage và đọc đúng kết quả trong 10--15 phút vấn đáp. & 1,0 & 1,0 \\ \hline
+  \multicolumn{3}{|c|}{\textbf{TỔNG ĐIỂM TỰ ĐÁNH GIÁ MỐC 2}} & \textbf{10,0} & \textbf{10,0} \\
+\end{xltabular}
+\endgroup
+
+\vspace{0.4cm}
+
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.15}
+\setlength{\extrarowheight}{1pt}
+\begin{xltabular}{\textwidth}{|>{\centering\arraybackslash}p{0.8cm}|p{3.2cm}|X|>{\centering\arraybackslash}p{1.2cm}|>{\centering\arraybackslash}p{1.2cm}|}
+  \caption{Bảng tự đánh giá kết quả thực hiện Mốc 3 (Tuần 8)} \label{tab:tudanhgia_kt3} \\
+  \hline
+  \rowcolor{black!8}\textbf{TC} & \textbf{Tiêu chí đánh giá} & \textbf{Minh chứng cụ thể trong báo cáo và hệ thống mã nguồn} & \textbf{Điểm tối đa} & \textbf{Nhóm tự chấm} \\ \hline
+  \endfirsthead
+
+  \multicolumn{5}{l}{\textit{(Tiếp theo Bảng \ref{tab:tudanhgia_kt3})}} \\[4pt] \hline
+  \rowcolor{black!8}\textbf{TC} & \textbf{Tiêu chí đánh giá} & \textbf{Minh chứng cụ thể trong báo cáo và hệ thống mã nguồn} & \textbf{Điểm tối đa} & \textbf{Nhóm tự chấm} \\ \hline
+  \endhead
+
+  \hline
+  \endfoot
+
+  \hline
+  \endlastfoot
+
+  1 & Phân tích hạn chế của mô hình ban đầu & Mục 6.1 Chương 6: Định lượng 3 hạn chế từ Chương 4--5 gồm chỉ số điều kiện $\kappa = 572.45$ với 46 mã Silhouette âm, biến động nhánh cao của Ward ($\text{CCC} = 0.3615$, $\text{CV ARI} = 0.6138$) và thiếu kiểm chứng ngoài mẫu. & 1,0 & 1,0 \\ \hline
+  2 & Đề xuất giải pháp cải tiến & Mục 6.2 Chương 6, Bảng~\ref{tab:hanche_giaiphap_kt3}: Đề xuất 3 giải pháp gắn 1-1 với từng hạn chế, có cơ sở lý thuyết từ RMT Marchenko--Pastur, Ledoit--Wolf Shrinkage, Bagging Consensus Ward và kiểm chứng Medoid Out-of-Sample. & 1,0 & 1,0 \\ \hline
+  3 & Cải tiến dữ liệu và đặc trưng & Mục 6.3 Chương 6, Hình~\ref{fig:rmt_eigenvalues_and_errors}: Tách 4 trị riêng tín hiệu khỏi 94 trị riêng nhiễu ($\lambda_+ = 1.8609$), giảm $\kappa$ xuống $89.51$ (RMT-MP) và $491.32$ (Ledoit--Wolf), đo rõ tác động trước--sau trên Silhouette và $\Delta$. & 1,0 & 1,0 \\ \hline
+  4 & Thử nghiệm thuật toán hoặc cấu hình khác & Mục 6.4 Chương 6: Cài đặt và thử nghiệm thêm 3 hướng mới gồm \path{Consensus Ward} ($B=30$), \path{Spectral Clustering} và \path{GMM (PCA 5D)}. & 1,0 & 1,0 \\ \hline
+  5 & Tối ưu hóa siêu tham số & Mục 6.4 Chương 6, Bảng~\ref{tab:grid_search_cv}: Grid Search 42 cấu hình trên 15 khối Train CV ($3$ ma trận $\times$ $2$ thuật toán $\times$ $7$ mức $K$), không dùng tập Test để chọn tham số. & 1,0 & 1,0 \\ \hline
+  6 & So sánh trước và sau cải tiến (Ablation) & Mục 6.5 Chương 6, Bảng~\ref{tab:ablation_kt3}, Hình~\ref{fig:cv_grid_search_ablation}: So sánh 8 mô hình trên cùng dữ liệu, cùng 15 khối Train CV và cùng bộ chỉ số, phát hiện quá khớp ở \path{Spectral} và \path{GMM}. & 1,0 & 1,0 \\ \hline
+  7 & Khả năng tổng quát hóa & Mục 6.6 Chương 6, Bảng~\ref{tab:backtest_oos}, Hình~\ref{fig:generalization_train_vs_test}, \ref{fig:out_of_sample_backtest}: Kiểm chứng $\Delta_{\text{test}}$ trên 447 phiên Test (2025--2026) và Backtest danh mục \path{Consensus Ward (LW, K=10) + Medoid} đạt $+33.07\%$ (Sharpe $0.610$), vượt xa VN100 EW ($+9.28\%$) và 1.000 mẫu Monte Carlo. & 1,0 & 1,0 \\ \hline
+  8 & Trực quan hóa kết quả thực nghiệm & Mục 6.3, 6.5, 6.6 Chương 6: Bổ sung 4 bộ biểu đồ 300 DPI (Hình~\ref{fig:rmt_eigenvalues_and_errors} đến \ref{fig:out_of_sample_backtest}) đầy đủ nhãn trục, đơn vị và đoạn nhận xét chi tiết ngay sau từng hình. & 1,0 & 1,0 \\ \hline
+  9 & Giải thích kết quả và lựa chọn mô hình cuối & Mục 6.6 Chương 6, Bảng~\ref{tab:danhmuc_cuoi}: Sẵn sàng giải trình đánh đổi giữa $K=7$ (quán quân hình học CV) và $K=10$ (đa dạng hóa tài sản thực tế), cùng cơ chế tránh bẫy Mean-Reversion bằng Medoid. & 1,0 & 1,0 \\ \hline
+  10 & Thực hành cá nhân tại chỗ & Phụ lục A \& sổ tay \path{09_portfolio_backtest.ipynb}: Mã nguồn độc lập đường dẫn, cố định seed $42$, sẵn sàng đổi tham số $K$, đổi bộ lọc hoặc chiến lược phân bổ vốn trực tiếp khi vấn đáp. & 1,0 & 1,0 \\ \hline
+  \multicolumn{3}{|c|}{\textbf{TỔNG ĐIỂM TỰ ĐÁNH GIÁ MỐC 3}} & \textbf{10,0} & \textbf{10,0} \\
+\end{xltabular}
+\endgroup

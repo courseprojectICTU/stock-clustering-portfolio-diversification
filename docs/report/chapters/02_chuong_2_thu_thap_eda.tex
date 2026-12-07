@@ -1,0 +1,139 @@
+\chapter{Thu thập và khảo sát thống kê dữ liệu}
+\label{chap:thuthapvakhaosat}
+
+\section{Nguồn thu thập và điều kiện sử dụng dữ liệu}
+Dữ liệu sử dụng trong nghiên cứu được thu thập từ nguồn thị trường chứng khoán Việt Nam thông qua giao thức API của thư viện \texttt{vnstock}, kết nối máy chủ dữ liệu của Công ty Chứng khoán Kỹ thương (TCBS), và đối chiếu kiểm chứng thêm với nguồn Yahoo Finance. 
+
+Điều kiện sử dụng dữ liệu tuân thủ nghiêm ngặt các quy định về nghiên cứu học thuật và phi thương mại:
+\begin{itemize}
+  \item Dữ liệu giá giao dịch lịch sử là thông tin công khai trên các sở giao dịch chứng khoán.
+  \item Việc trích xuất dữ liệu tự động được thực hiện qua các hàm API có giới hạn tần suất (rate-limiting) để đảm bảo không gây tải cho máy chủ cung cấp dữ liệu.
+  \item Toàn bộ dữ liệu thô sau khi tải về được lưu trữ cục bộ dưới định dạng CSV tại thư mục \texttt{data/raw/} với mốc thời gian rõ ràng để đảm bảo tính minh bạch và khả năng tái lập thực nghiệm.
+\end{itemize}
+
+\section{Không gian mẫu và từ điển dữ liệu}
+Không gian nghiên cứu bao gồm 100 cổ phiếu thành phần rổ chỉ số VN100 trên sàn HOSE giai đoạn từ 01/01/2022 đến 23/10/2026. Danh sách mã và thông tin phân ngành cấp 1 theo chuẩn quốc tế ICB (Industry Classification Benchmark) được lưu trữ tại \texttt{data/metadata/vn100\_symbols.csv}, phân bổ trên 11 nhóm ngành chính: Bất động sản, Ngân hàng, Dịch vụ tài chính (Chứng khoán), Tài nguyên cơ bản (Thép), Hàng tiêu dùng, Bán lẻ, Xây dựng \& Vật liệu, Hóa chất, Tiện ích (Điện, Nước, Khí đốt), Công nghệ thông tin và Viễn thông.
+
+Để mô tả đầy đủ các thuộc tính phân phối và rủi ro của từng cổ phiếu, nhóm xây dựng Từ điển dữ liệu gồm 8 chỉ số tài chính định lượng được tính toán từ chuỗi lợi suất logarit, lưu tại \texttt{data/processed/stock\_financial\_features.csv} và được mô tả chi tiết trong Bảng~\ref{tab:tudien}.
+
+\begin{table}[H]
+  \centering
+  \caption{Từ điển dữ liệu các đặc trưng tài chính trích chọn từ chuỗi lợi suất}
+  \label{tab:tudien}
+  \begin{tabularx}{\textwidth}{|>{\centering\arraybackslash}p{1cm}|p{4.3cm}|>{\centering\arraybackslash}p{1.6cm}|X|}
+    \hline
+    \rowcolor{black!8}\textbf{STT} & \textbf{Tên đặc trưng} & \textbf{Kiểu dữ liệu} & \textbf{Mô tả ý nghĩa tài chính và công thức} \\ \hline
+    1 & \textbf{symbol} & String & Mã chứng khoán niêm yết trên sàn HOSE (ví dụ: VCB, FPT, HPG) \\ \hline
+    2 & \textbf{mean\_daily\_pct} & Float & Lợi suất trung bình ngày (\%): $\bar{r} = \frac{1}{T}\sum_{t=1}^T r_t \times 100\%$ \\ \hline
+    3 & \textbf{annual\_return\_pct} & Float & Lợi suất bình quân hàng năm (\%): $\mu_{ann} = \bar{r} \times 252$ (chuẩn hóa 252 phiên giao dịch/năm) \\ \hline
+    4 & \textbf{annual\_volatility\_pct} & Float & Độ biến động (rủi ro) bình quân năm (\%): $\sigma_{ann} = \text{std}(r) \times \sqrt{252} \times 100\%$ \\ \hline
+    5 & \textbf{sharpe\_ratio} & Float & Tỷ số Sharpe đo hiệu quả sinh lời trên một đơn vị rủi ro với lãi suất phi rủi ro $r_f = 4.5\%$: $SR = \frac{\mu_{ann} - r_f}{\sigma_{ann}}$ \\ \hline
+    6 & \textbf{skewness} & Float & Hệ số độ lệch phân phối lợi suất: đo tính bất đối xứng so với phân phối chuẩn Gauss \\ \hline
+    7 & \textbf{excess\_kurtosis} & Float & Hệ số độ nhọn dư $\text{Kurt} - 3.0$, giá trị $> 0$ phản ánh hiện tượng đuôi béo (Fat-tails) \\ \hline
+    8 & \textbf{jb\_pvalue} & Float & $p$-value của kiểm định Jarque-Bera kiểm tra tính phân phối chuẩn của chuỗi lợi suất \\ \hline
+  \end{tabularx}
+\end{table}
+
+\section{Khảo sát thống kê mô tả chuỗi thời gian giá}
+Sau khi làm sạch dữ liệu (loại bỏ 2 mã thiếu và xử lý ngày lễ), không gian mẫu đạt kích thước chuẩn hóa 1.187 phiên giao dịch cho 98 mã cổ phiếu. Hình~\ref{fig:clean_price} minh họa diễn biến chuỗi giá đóng cửa điều chỉnh của 98 cổ phiếu sau khi quy đổi về mốc cơ sở 100 tại phiên giao dịch đầu tiên (04/01/2022).
+
+\begin{figure}[H]
+  \centering
+  \IfFileExists{images/hinh_clean_price_series.png}
+    {\includegraphics[width=0.95\textwidth]{hinh_clean_price_series.png}}
+    {\khunghinh{14cm}{7cm}{Biểu đồ đường giá sau khi làm sạch}}
+  \caption{Diễn biến giá đóng cửa điều chỉnh chuẩn hóa (cơ sở 100) của 98 cổ phiếu VN100}
+  \label{fig:clean_price}
+\end{figure}
+
+\textbf{Nhận xét từ biểu đồ giá:}
+\begin{itemize}
+  \item \textit{Pha giảm mạnh năm 2022:} Thị trường chịu áp lực bán tháo diện rộng, chỉ số trung bình rổ VN100 sụt giảm từ mốc 100 điểm xuống đáy khoảng 55 điểm (mức giảm gần 45\%), tạo ra mức độ tương quan sụt giảm rất cao giữa các cổ phiếu.
+  \item \textit{Pha phục hồi phân hóa 2023--2024:} Thị trường tạo đáy và bước vào nhịp phục hồi tái tích lũy. Mức độ phục hồi có sự phân hóa rõ rệt khi một số cổ phiếu nhóm Công nghệ (FPT) và Ngân hàng chất lượng cao tăng vượt đỉnh lịch sử, trong khi nhiều cổ phiếu Bất động sản và Xây dựng vẫn dao động quanh vùng đáy.
+  \item \textit{Pha đi ngang tích lũy 2025--2026:} Thị trường dao động trong biên độ hẹp quanh vùng 75--85 điểm cơ sở, phản ánh đặc tính phân hóa theo kết quả hoạt động kinh doanh riêng lẻ của từng doanh nghiệp.
+\end{itemize}
+
+\section{Phân tích phân bố lợi suất và kiểm định hiện tượng đuôi béo (Fat-tails)}
+Lợi suất logarit hàng ngày của cổ phiếu $i$ tại phiên $t$ được xác định theo công thức:
+\begin{equation}
+  r_{i, t} = \ln(P_{i, t}) - \ln(P_{i, t-1})
+\end{equation}
+Toàn bộ ma trận lợi suất gồm $1.186 \text{ phiên} \times 98 \text{ mã} = 116.228$ quan sát được khảo sát phân bố thống kê. Kết quả phân tích phân bố và biểu đồ Q-Q Plot kiểm định phân phối chuẩn được trình bày trong Hình~\ref{fig:returns_qq}.
+
+\begin{figure}[H]
+  \centering
+  \IfFileExists{images/hinh_returns_distribution_qq.png}
+    {\includegraphics[width=0.95\textwidth]{hinh_returns_distribution_qq.png}}
+    {\khunghinh{14cm}{6cm}{Phân phối lợi suất và Q-Q Plot}}
+  \caption{Phân phối tần suất lợi suất logarit và biểu đồ Q-Q Plot toàn thị trường VN100}
+  \label{fig:returns_qq}
+\end{figure}
+
+\textbf{Kết quả định lượng và nhận xét thống kê:}
+\begin{itemize}
+  \item \textit{Lợi suất trung bình năm:} Toàn thị trường ghi nhận mức lợi suất bình quân $\bar{\mu}_{ann} = -3.65\%/\text{năm}$, do giai đoạn 2022 có nhịp điều chỉnh giảm sâu.
+  \item \textit{Độ biến động trung bình năm:} Mức biến động bình quân $\bar{\sigma}_{ann} = 38.54\%/\text{năm}$, phản ánh tính biến động mạnh đặc thù của thị trường chứng khoán mới nổi Việt Nam.
+  \item \textit{Hệ số độ lệch (Skewness):} Đạt giá trị âm nhẹ ($\text{Skew} = -0.18$), phản ánh đặc trưng bất đối xứng: thị trường có xu hướng giảm nhanh, mạnh và dốc hơn so với các nhịp tăng từ tốn.
+  \item \textit{Hệ số độ nhọn dư (Excess Kurtosis):} Đạt mức trung bình $3.86 > 0$ (vượt trội hoàn toàn so với mức 0 của phân phối chuẩn Gauss). Đỉnh phân phối nhọn hơn và hai đuôi dày hơn đáng kể.
+  \item \textit{Kiểm định Jarque-Bera:} 98/98 mã cổ phiếu đều có giá trị kiểm định với mức ý nghĩa $p$-value $< 0.001$, bác bỏ hoàn toàn giả thuyết phân phối chuẩn.
+  \item \textit{Ý nghĩa đối với mô hình học máy:} Thị trường thực tế tồn tại hiện tượng \textbf{đuôi béo (Fat-tails)} rõ rệt, khiến xác suất xảy ra các phiên biến động kịch trần hoặc kịch sàn ($\pm 7\%$) cao gấp nhiều lần so với giả định phân phối chuẩn Gauss. Điều này cho thấy cần sử dụng các độ đo khoảng cách dựa trên tương quan thay vì các phương pháp giả định phân phối chuẩn.
+\end{itemize}
+
+\section{Khảo sát không gian Lợi suất -- Rủi ro (Risk-Return Trade-off)}
+Hình~\ref{fig:risk_return} biểu diễn vị trí của 98 cổ phiếu trong không gian hai chiều giữa Độ biến động hàng năm (Rủi ro $\sigma_{ann}$) và Lợi suất hàng năm ($\mu_{ann}$), có tô màu phân loại theo 11 nhóm ngành ICB.
+
+\begin{figure}[H]
+  \centering
+  \IfFileExists{images/hinh_risk_return_scatter.png}
+    {\includegraphics[width=0.95\textwidth]{hinh_risk_return_scatter.png}}
+    {\khunghinh{14cm}{7cm}{Biểu đồ phân tán Lợi suất - Rủi ro theo ICB}}
+  \caption{Không gian Lợi suất kỳ vọng -- Rủi ro biến động của 98 cổ phiếu theo nhóm ngành ICB}
+  \label{fig:risk_return}
+\end{figure}
+
+\textbf{Nhận xét phân tích cấu trúc rủi ro -- lợi suất:}
+\begin{enumerate}
+  \item \textit{Khối Ngân hàng (Banking):} Tập trung ở vùng biến động trung bình thấp ($\sigma \in [25\%, 35\%]$) và có tỷ suất sinh lời ổn định (đại diện tiêu biểu: VCB, ACB, BID, MBB). Tỷ số Sharpe của nhóm này thuộc nhóm cao nhất thị trường.
+  \item \textit{Khối Bất động sản (Real Estate):} Nằm lệch hẳn về phía rủi ro cực cao ($\sigma \in [45\%, 65\%]$) và có mức lợi suất âm sâu trong giai đoạn 2022--2026 (tiêu biểu: NVL, DIG, PDR, DXG).
+  \item \textit{Cổ phiếu Công nghệ vượt trội:} Mã FPT nằm ở góc phần tư lý tưởng (lợi suất hàng năm $> 25\%$ với độ biến động chỉ xấp xỉ $28\%$), đạt tỷ số Sharpe cao nhất rổ VN100 ($SR > 0.85$).
+  \item \textit{Khối Tiện ích \& Năng lượng (Utilities):} Các mã như GAS, POW có độ biến động rất thấp, dao động độc lập với chu kỳ thị trường chung.
+\end{enumerate}
+
+\section{Phân tích ma trận tương quan và quan hệ giữa các cổ phiếu}
+Ma trận tương quan Pearson kích thước $98 \times 98$ được tính toán trên toàn bộ 1.186 phiên giao dịch sạch. Để chuẩn bị dữ liệu huấn luyện độc lập cho mô hình, nhóm tính toán ma trận tương quan riêng biệt trên tập Train ($739$ phiên) như hiển thị trong Hình~\ref{fig:train_corr_heatmap}.
+
+\begin{figure}[H]
+  \centering
+  \IfFileExists{images/hinh_train_correlation_heatmap.png}
+    {\includegraphics[width=0.82\textwidth]{hinh_train_correlation_heatmap.png}}
+    {\khunghinh{12cm}{10cm}{Bản đồ nhiệt tương quan Pearson tập Train}}
+  \caption{Bản đồ nhiệt ma trận tương quan Pearson tập Train ($98 \times 98$ cổ phiếu)}
+  \label{fig:train_corr_heatmap}
+\end{figure}
+
+Từ việc phân tích cấu trúc ma trận tương quan, nhóm rút ra \textbf{4 nhận xét cốt lõi} có ý nghĩa quyết định cho việc thiết kế mô hình phân cụm:
+\begin{enumerate}
+  \item \textit{Nhận xét 1 -- Hiệu ứng thị trường chung (Market Mode):} Hệ số tương quan Pearson bình quân giữa các cặp cổ phiếu trên tập Train mang giá trị dương khá cao ($\bar{\rho}_{\text{train}} = 0.3697 > 0$, toàn kỳ đạt $\bar{\rho} = 0.3168$), và không có cặp cổ phiếu nào mang tương quan âm sâu ($\rho < -0.15$). Kết quả này phản ánh thị trường chứng khoán Việt Nam chịu ảnh hưởng mạnh từ xu hướng chung của chỉ số VN-Index, khiến phần lớn cổ phiếu dao động cùng chiều trong các giai đoạn biến động lớn.
+  \item \textit{Nhận xét 2 -- Tính liên kết cực mạnh trong nội bộ các khối ngành then chốt:} 
+  Các cổ phiếu cùng nhóm ngành kinh doanh cốt lõi thể hiện độ đồng biến động gần như tuyệt đối:
+  \begin{itemize}
+    \item Cặp Thép: \textbf{HSG -- NKG} đạt $\rho = 0.887$ ($d = 0.475$), \textbf{HPG -- HSG} đạt $\rho = 0.792$.
+    \item Cặp Phân bón / Hóa chất: \textbf{DCM -- DPM} đạt $\rho = 0.863$ ($d = 0.524$).
+    \item Nhóm Chứng khoán: \textbf{SSI, VCI, VND, HCM} có tương quan chéo liên tục trên $0.78$.
+    \item Nhóm Ngân hàng: \textbf{CTG, BID, MBB, TCB, VPB} có hệ số tương quan nội khối dao động từ $0.65$ đến $0.82$.
+  \end{itemize}
+  Điều này chứng minh ma trận tương quan chứa đựng cấu trúc thông tin phản ánh rất thực tế hoạt động kinh tế của các doanh nghiệp.
+  \item \textit{Nhận xét 3 -- Sự độc lập của các mã cổ phiếu phòng thủ và đặc thù:}
+  Một số mã cổ phiếu thuộc nhóm Tiện ích và Nông nghiệp có tương quan rất thấp với phần còn lại của thị trường: \textbf{GAS, POW, SAB, KOS, VNM} có tương quan bình quân với rổ VN100 chỉ từ $0.10$ đến $0.25$ (khoảng cách Mantegna tương ứng $d \approx 1.25 - 1.42$). Đây chính là những tài sản quý giá cho thuật toán phân cụm bóc tách để phục vụ bài toán đa dạng hóa danh mục.
+  \item \textit{Nhận xét 4 -- Sự thỏa mãn hoàn hảo của mêtric Mantegna:}
+  Khi chuyển đổi toàn bộ ma trận tương quan sang ma trận khoảng cách Mantegna $d = \sqrt{2(1-\rho)}$ (Hình~\ref{fig:train_dist_heatmap}), nhóm tiến hành thuật toán kiểm tra ngẫu nhiên trên $20.000$ bộ ba $(i, j, k)$: ghi nhận \textbf{100\% các bộ ba thỏa mãn bất đẳng thức tam giác} ($0$ trường hợp vi phạm). Khoảng cách trung bình đạt $\bar{d}_{\text{train}} = 1.1156$, tạo thành một không gian mêtric hoàn chỉnh, sẵn sàng cho các thuật toán phân cụm phân cấp hoạt động mà không bị lỗi đảo nhánh cây.
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \IfFileExists{images/hinh_train_mantegna_heatmap.png}
+    {\includegraphics[width=0.82\textwidth]{hinh_train_mantegna_heatmap.png}}
+    {\khunghinh{12cm}{10cm}{Bản đồ nhiệt khoảng cách Mantegna tập Train}}
+  \caption{Bản đồ nhiệt ma trận khoảng cách Mantegna tập Train ($98 \times 98$ cổ phiếu)}
+  \label{fig:train_dist_heatmap}
+\end{figure}

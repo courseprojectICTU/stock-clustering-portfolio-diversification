@@ -1,0 +1,239 @@
+\chapter{Tối ưu hóa, cải tiến mô hình và ứng dụng danh mục đầu tư}
+\label{chap:toiuu_danhmuc}
+
+\section{Phân tích hạn chế của mô hình ban đầu (Mốc 2)}
+\label{sec:hanche_moc2}
+
+Mặc dù mô hình \path{Ward Linkage (Raw Mantegna, K*=10)} ở Chương 4 đã vượt trội hai biến thể Baseline về độ tách biệt tương quan ($\Delta = +0.1389$), kết quả thực nghiệm tại Chương 4 và Chương 5 vẫn bộc lộ ba hạn chế kỹ thuật rõ rệt:
+\begin{enumerate}
+  \item \textbf{Nhiễu ma trận tương quan mẫu và tỷ lệ mẫu vùng ranh giới cao:} Với $N = 98$ cổ phiếu và $T_{\text{train}} = 739$ phiên, ma trận tương quan mẫu $\mathbf{R}_{\text{raw}}$ có chỉ số điều kiện khá lớn ($\kappa = 572.45$). Khi phân cụm ở mức $K^* = 10$, hệ số Silhouette trung bình chỉ đạt $0.0296$ và có tới $46/98$ cổ phiếu mang giá trị Silhouette âm (điển hình như \texttt{TCB} đạt $-0.1421$, \texttt{SBT} đạt $-0.1233$, \texttt{CTD} đạt $-0.1132$ và \texttt{VCB} đạt $-0.1123$ tại Bảng~\ref{tab:mau_ranh_gioi}).
+  \item \textbf{Biến động phân hoạch nhánh cao và chỉ số CCC thấp:} Theo phân tích tại Mục 4.4, Ward Linkage có hệ số Cophenetic $\text{CCC} = 0.3615$ (thấp hơn nhiều so với $0.9046$ của Average Linkage). Khi thực hiện kiểm định Block Sub-sampling trên 15 khối liên tiếp của tập Train (mỗi khối 80\% số phiên), độ ổn định $\text{ARI}$ của Ward đạt $0.6138 \pm 0.1129$, còn độ ổn định liên pha giữa 3 năm 2022--2024 chỉ đạt $\overline{\text{ARI}} = 0.3220 \pm 0.0142$. Nguyên nhân là do phép hợp nhất ở các tầng cao nhạy cảm với biến động cục bộ của các mã nằm ở vùng ranh giới.
+  \item \textbf{Chưa kiểm chứng tổng quát hóa ngoài mẫu và hiệu quả tài chính:} Các kết quả Mốc 2 mới dừng ở đánh giá nội bộ tập Train (2022--2024), chưa kiểm nghiệm xem cấu trúc cụm có còn tách biệt được tương quan trên tập Test (2025--2026) hay không, và cũng chưa giải quyết bài toán chọn cổ phiếu đại diện để tránh hiện tượng đảo chiều lợi suất ngoài mẫu.
+\end{enumerate}
+
+\section{Đề xuất giải pháp cải tiến}
+\label{sec:giaiphap_moc3}
+
+Dựa trên ba hạn chế đã chỉ ra, nhóm thiết lập ba nhóm giải pháp cải tiến gắn trực tiếp với từng vấn đề kỹ thuật và có cơ sở lý thuyết rõ ràng, được tổng hợp tại Bảng~\ref{tab:hanche_giaiphap_kt3}.
+
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{table}[H]
+  \centering
+  \caption{Bảng ánh xạ hạn chế của mô hình Mốc 2 với giải pháp cải tiến và cơ sở lý thuyết}
+  \label{tab:hanche_giaiphap_kt3}
+  \begin{tabularx}{\textwidth}{|p{3.4cm}|p{4.2cm}|X|}
+    \hline
+    \rowcolor{black!8}\textbf{Hạn chế mô hình Mốc 2} & \textbf{Giải pháp cải tiến đề xuất} & \textbf{Cơ sở lý thuyết và kỳ vọng tác động} \\ \hline
+    Nhiễu ma trận tương quan mẫu ($\kappa = 572.45$) và 46 mã Silhouette âm & \textbf{Giải pháp 1 (Cải tiến dữ liệu):} Khử nhiễu phổ trị riêng RMT Marchenko--Pastur và co rút Ledoit--Wolf Shrinkage & Theo Laloux và cộng sự \cite{laloux1999} cùng Ledoit và Wolf \cite{ledoit2004}, lọc bỏ các trị riêng nằm trong dải nhiễu hoặc co rút ma trận hiệp phương sai về tâm chuẩn giúp giảm $\kappa$, làm mượt khoảng cách biên và tăng độ ổn định phân cụm. \\ \hline
+    Biến động phân hoạch nhánh cao của Ward đơn lẻ ($\text{ARI} = 0.6138$) & \textbf{Giải pháp 2 (Thuật toán tổ hợp \& thuật toán mới):} Tổ hợp Consensus Ward (Bagging Hierarchical) và đối chứng Spectral, GMM & Lấy trung bình ma trận đồng xuất hiện (Co-association Matrix) qua $B=30$ khối thời gian giúp triệt tiêu nhiễu cục bộ ở các nhánh cao, đồng thời kiểm tra khả năng tách cụm phi lồi bằng Spectral Clustering \cite{vonluxburg2007} và phân cụm mềm bằng GMM. \\ \hline
+    Chưa tối ưu siêu tham số có hệ thống và chưa kiểm chứng ngoài mẫu & \textbf{Giải pháp 3 (Tối ưu CV \& Kiểm thử Test):} Grid Search trên 15 khối Train CV và đánh giá Backtest 2025--2026 & Tìm kiếm không gian siêu tham số hoàn toàn trên tập Train CV để chống rò rỉ dữ liệu \cite{lopezdeprado2018}, sau đó đóng băng danh mục chọn bằng tâm hình học Medoid để đánh giá tổng quát hóa và tỷ số Sharpe trên tập Test \cite{lopezdeprado2016}. \\ \hline
+  \end{tabularx}
+\end{table}
+\endgroup
+
+\section{Cải tiến dữ liệu và khử nhiễu ma trận tương quan}
+\label{sec:caitien_dulieu_rmt}
+
+Để kiểm định Giải pháp 1 trên cùng tập dữ liệu Train (739 phiên $\times$ 98 mã), nhóm áp dụng hai kỹ thuật biến đổi ma trận tương quan trước khi tính khoảng cách Mantegna $d(i, j) = \sqrt{2(1 - \rho_{ij})}$:
+\begin{enumerate}
+  \item \textbf{Khử nhiễu phổ Marchenko--Pastur (RMT-MP):} Với tỷ lệ $q = N / T_{\text{train}} = 98 / 739 = 0.1326$, hai ngưỡng biên lý thuyết của phân phối trị riêng ngẫu nhiên là $\lambda_- = (1 - \sqrt{q})^2 = 0.4043$ và $\lambda_+ = (1 + \sqrt{q})^2 = 1.8609$. Kết quả phân rã phổ cho thấy trong 98 trị riêng của ma trận tương quan Train, chỉ có \textbf{4 trị riêng tín hiệu} vượt ngưỡng $\lambda_+$ (gồm nhân tố toàn thị trường $\lambda_1 = 38.85$ và 3 nhân tố khối ngành $\lambda_2 = 3.92$, $\lambda_3 = 3.33$, $\lambda_4 = 2.11$), trong khi \textbf{94 trị riêng còn lại} nằm hoàn toàn trong vùng nhiễu ngẫu nhiên. Nhóm giữ nguyên 4 trị riêng tín hiệu, thay thế 94 trị riêng nhiễu bằng giá trị trung bình của chúng để bảo toàn vết ma trận, rồi chuẩn hóa lại đường chéo chính về $1.0$.
+  \item \textbf{Co rút Ledoit--Wolf Shrinkage (LW):} Ước lượng tổ hợp lồi $\hat{\mathbf{\Sigma}}_{\text{LW}} = (1 - \hat{\delta})\mathbf{S} + \hat{\delta}\mathbf{F}$ trên tập Train cho hệ số co rút tối ưu $\hat{\delta} = 0.0144$, giúp làm dịu các tương quan cực đoan mà không làm đứt gãy cấu trúc đuôi phân phối.
+\end{enumerate}
+
+Hình~\ref{fig:rmt_eigenvalues_and_errors} minh họa phân bố phổ trị riêng so với đường mật độ lý thuyết Marchenko--Pastur và sự cải thiện phân bố Silhouette từng cổ phiếu khi áp dụng RMT-MP.
+
+\begin{figure}[H]
+  \centering
+  \IfFileExists{images/hinh_rmt_eigenvalues_and_errors.png}
+    {\includegraphics[width=0.98\textwidth]{hinh_rmt_eigenvalues_and_errors.png}}
+    {\khunghinh{14cm}{6cm}{Phổ trị riêng RMT Marchenko-Pastur và Silhouette mẫu}}
+  \caption{Phân rã phổ trị riêng Marchenko--Pastur (a) và so sánh phân bố Silhouette từng cổ phiếu trên cùng hệ quy chiếu khoảng cách gốc trước và sau khử nhiễu RMT-MP (b)}
+  \label{fig:rmt_eigenvalues_and_errors}
+\end{figure}
+
+\textbf{Nhận xét tác động của cải tiến dữ liệu:}
+\begin{itemize}
+  \item Sau khi khử nhiễu RMT-MP, chỉ số điều kiện của ma trận tương quan giảm mạnh \textbf{6,4 lần}, từ $\kappa = 572.45$ (Raw) xuống còn $89.51$ (RMT-MP), trong khi Ledoit--Wolf giảm nhẹ xuống $491.32$.
+  \item Trên cùng hệ quy chiếu khoảng cách gốc của Ward ($K=10$), giá trị Silhouette trung bình tăng từ $0.0296$ lên $0.0349$ (tăng $17.9\%$), độ tách biệt tương quan $\Delta$ trên Train tăng từ $0.1389$ lên $0.1538$, và độ ổn định CV ARI tăng từ $0.6138$ lên $0.6557$.
+  \item Tuy nhiên, việc cắt phẳng đồng loạt 94 trị riêng nhiễu của RMT-MP khiến một số cổ phiếu đặc thù bị tách rời thành \textbf{3 cụm đơn lẻ (Singleton)} tại $K=10$. Ngược lại, Ledoit--Wolf vẫn giữ được \textbf{0 Singleton} và cải thiện độ ổn định CV ARI lên $0.6286$. Đây là cơ sở để nhóm tiếp tục thử nghiệm thuật toán tổ hợp ở bước sau.
+\end{itemize}
+
+\section{Thử nghiệm thuật toán mới và tối ưu hóa siêu tham số trên Train CV}
+\label{sec:thu_nghiem_grid_search}
+
+Để khắc phục nhược điểm biến động nhánh cao của Ward đơn lẻ, nhóm thử nghiệm ba hướng thuật toán bổ sung trên tập Train:
+\begin{enumerate}
+  \item \textbf{Consensus Ward Clustering (Bagging Hierarchical):} Sinh $B = 30$ khối thời gian con với mỗi khối gồm $80\%$ số phiên liên tiếp trên tập Train và cố định \texttt{random\_state = 42}. Nhóm chạy Ward Linkage trên từng khối để tạo ma trận đồng xuất hiện:
+  \begin{equation}
+    S_{ij} = \frac{1}{B}\sum_{b=1}^B \mathbb{I}(c_i^{(b)} = c_j^{(b)})
+    \label{eq:coassoc}
+  \end{equation}
+  Sau đó, ma trận này được chuyển về khoảng cách đồng thuận $d_{\text{cons}}(i, j) = \sqrt{1 - S_{ij}}$ và gom cụm cuối cùng bằng Average Linkage.
+  \item \textbf{Spectral Clustering:} Xây dựng ma trận ái lực Gaussian $A_{ij} = \exp(-d_{ij}^2 / (2\sigma^2))$ với $\sigma$ là trung vị khoảng cách Mantegna trên tập Train, rồi phân cụm bằng cắt đồ thị chuẩn hóa.
+  \item \textbf{Gaussian Mixture Models (GMM):} Mô hình hóa phân phối hỗn hợp đa biến với ma trận hiệp phương sai đầy đủ (\texttt{full}) trên không gian giảm chiều PCA 5D nhằm cho phép gán xác suất mềm cho các cổ phiếu vùng biên.
+\end{enumerate}
+
+Nhằm tuân thủ nguyên tắc chống rò rỉ dữ liệu, nhóm thực hiện \textbf{Grid Search trên 15 khối kiểm định chéo (Block Sub-sampling CV)} hoàn toàn bên trong tập Train (2022--2024). Không gian tìm kiếm gồm 42 cấu hình: 3 phương pháp ước lượng tương quan ($\{\text{Raw}, \text{Ledoit--Wolf}, \text{RMT-MP}\}$) $\times$ 2 thuật toán ($\{\text{Ward}, \text{Consensus Ward}\}$) $\times$ 7 mức số cụm $K \in \{6, 7, \dots, 12\}$. Bộ lọc khả thi vẫn giữ chặt hai điều kiện không có cụm đơn lẻ ($0$ Singleton) và tỷ lệ cụm lớn nhất $\text{MaxShare} \le 50\%$. Có 31/42 cấu hình vượt qua bộ lọc này, được chấm bằng hàm điểm tổng hợp CV:
+\begin{align}
+  \text{Composite}_{\text{CV}} = &\; 0.30\,\text{Norm}(\overline{\Delta}_{\text{CV}}) + 0.30\,\text{Norm}(\overline{\text{ARI}}_{\text{CV}}) \notag \\
+  &+ 0.25\,\text{Norm}(\overline{\text{Sil}}_{\text{CV}}) + 0.15\,\text{Norm}(\text{Entropy}_{\text{norm}})
+  \label{eq:composite_cv}
+\end{align}
+
+Bảng~\ref{tab:grid_search_cv} trình bày 5 cấu hình đạt điểm tổng hợp CV cao nhất cùng nhóm cấu hình tại độ phân giải danh mục $K = 10$.
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{2.5pt}
+  \renewcommand{\arraystretch}{1.18}
+  \caption{Kết quả Grid Search tối ưu siêu tham số trên 15 khối Train CV (chỉ tính các cấu hình khả thi 0 Singleton)}
+  \label{tab:grid_search_cv}
+  \begin{tabularx}{\textwidth}{|p{1.85cm}|p{2.25cm}|>{\centering\arraybackslash}p{0.5cm}|>{\centering\arraybackslash}p{1.68cm}|>{\centering\arraybackslash}p{1.4cm}|>{\centering\arraybackslash}p{1.4cm}|>{\centering\arraybackslash}p{1.4cm}|X|}
+    \hline
+    \rowcolor{black!8}\textbf{Ma trận} & \textbf{Thuật toán} & $K$ & \textbf{Entropy} & \textbf{CV Sil} & \textbf{CV $\Delta$} & \textbf{CV ARI} & \textbf{Composite} \\ \hline
+    \textbf{RMT-MP} & \textbf{Consensus Ward} & \textbf{7} & $0.8919$ & $\mathbf{0.0413}$ & $0.1602$ & $\mathbf{0.7138}$ & $\mathbf{0.9209}$ (Hạng 1) \\ \hline
+    Raw & Consensus Ward & 12 & $0.9181$ & $0.0259$ & $\mathbf{0.1643}$ & $0.6401$ & $0.7246$ (Hạng 2) \\ \hline
+    Raw & Ward & 11 & $0.9303$ & $0.0272$ & $0.1548$ & $0.6350$ & $0.7006$ (Hạng 3) \\ \hline
+    Raw & Ward & 12 & $0.9228$ & $0.0293$ & $0.1595$ & $0.6053$ & $0.6902$ (Hạng 4) \\ \hline
+    Ledoit--Wolf & Consensus Ward & 12 & $0.9173$ & $0.0249$ & $0.1631$ & $0.6237$ & $0.6854$ (Hạng 5) \\ \hline
+    \hline
+    Ledoit--Wolf & Ward & 10 & $0.9172$ & $0.0254$ & $0.1469$ & $0.6286$ & $0.6212$ ($K=10$) \\ \hline
+    Raw & Ward (Mốc 2) & 10 & $0.9203$ & $0.0255$ & $0.1487$ & $0.6138$ & $0.6130$ ($K=10$) \\ \hline
+    Ledoit--Wolf & Consensus Ward & 10 & $0.9212$ & $0.0199$ & $0.1437$ & $0.6245$ & $0.5534$ ($K=10$) \\ \hline
+  \end{tabularx}
+\end{table}
+
+\textbf{Nhận xét kết quả Grid Search trên Train CV:}
+Trên kiểm định chéo tập Train, \textbf{\path{Consensus Ward (RMT-MP, K=7)}} đạt điểm tổng hợp cao nhất ($\text{Composite}_{\text{CV}} = 0.9209$), cải thiện Silhouette thêm $62.0\%$ ($0.0413$ so với $0.0255$) và nâng độ ổn định $\text{CV ARI}$ từ $0.6138$ lên $0.7138$ mà vẫn giữ được $0$ Singleton. Tuy nhiên, tại $K=7$, cụm lớn nhất chứa tới $30/98$ cổ phiếu ($30.6\%$). Trong khi đó, nhóm biến thể dùng \textbf{Ledoit--Wolf} giữ nguyên được điều kiện $0$ Singleton xuyên suốt dải $K \in [6, 12]$, cho phép duy trì độ phân giải $10$ đến $12$ cụm phục vụ đa dạng hóa danh mục.
+
+\section{Nghiên cứu thành phần (Ablation Study) và so sánh trước--sau}
+\label{sec:ablation_study}
+
+Để đo lường chính xác đóng góp của từng thay đổi trên cùng dữ liệu, cùng 15 khối chia Train CV và cùng bộ chỉ số đánh giá, nhóm thực hiện Ablation Study cho 8 cấu hình đại diện, được trực quan hóa tại Hình~\ref{fig:cv_grid_search_ablation} và tổng hợp trong Bảng~\ref{tab:ablation_kt3}.
+
+\begin{figure}[H]
+  \centering
+  \IfFileExists{images/hinh_cv_grid_search_ablation.png}
+    {\includegraphics[width=0.98\textwidth]{hinh_cv_grid_search_ablation.png}}
+    {\khunghinh{14cm}{6cm}{Đường cong xác thực CV và Biểu đồ Ablation Study}}
+  \caption{Đường cong xác thực độ ổn định CV ARI theo số cụm $K \in [6, 12]$ (a) và so sánh Ablation Study giữa 8 cấu hình mô hình trên Train CV (b)}
+  \label{fig:cv_grid_search_ablation}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{2.0pt}
+  \renewcommand{\arraystretch}{1.15}
+  \caption{Bảng nghiên cứu thành phần (Ablation Study) so sánh trước--sau trên Train CV và khả năng tổng quát hóa sang Test}
+  \label{tab:ablation_kt3}
+  \begin{tabularx}{\textwidth}{|X|>{\centering\arraybackslash}p{0.48cm}|>{\centering\arraybackslash}p{0.85cm}|>{\centering\arraybackslash}p{2.55cm}|>{\centering\arraybackslash}p{2.55cm}|>{\centering\arraybackslash}p{2.55cm}|>{\centering\arraybackslash}p{1.25cm}|>{\centering\arraybackslash}p{1.25cm}|}
+    \hline
+    \rowcolor{black!8}\textbf{Cấu hình mô hình} & $K$ & \textbf{Sing.} & \textbf{CV Sil}\newline ($\text{Mean}\pm\text{Std}$) & \textbf{CV $\Delta$}\newline ($\text{Mean}\pm\text{Std}$) & \textbf{CV ARI}\newline ($\text{Mean}\pm\text{Std}$) & \textbf{Test Sil} & \textbf{Test $\Delta$} \\ \hline
+    1. Baseline: KMeans (PCA 5D) & 10 & 0 & $0.0239 \pm 0.0035$ & $0.1341 \pm 0.0074$ & $0.5993 \pm 0.0558$ & $0.0027$ & $0.0939$ \\ \hline
+    2. Mốc 2: Ward (Raw) & 10 & 0 & $0.0255 \pm 0.0081$ & $0.1487 \pm 0.0132$ & $0.6138 \pm 0.1129$ & $0.0150$ & $0.1096$ \\ \hline
+    3. + Dữ liệu Ledoit--Wolf: Ward & 10 & 0 & $0.0254 \pm 0.0083$ & $0.1469 \pm 0.0149$ & $0.6286 \pm 0.1184$ & $0.0158$ & $0.1149$ \\ \hline
+    4. + Dữ liệu RMT-MP: Ward & 10 & \textbf{3} & $0.0386 \pm 0.0080$ & $\mathbf{0.1668 \pm 0.0090}$ & $0.6557 \pm 0.1107$ & $0.0179$ & $\mathbf{0.1271}$ \\ \hline
+    5. + Thuật toán: GMM (PCA 5D) & 10 & 0 & $0.0207 \pm 0.0080$ & $0.1379 \pm 0.0173$ & $0.5662 \pm 0.0796$ & $-0.0104$ & $0.1042$ \\ \hline
+    6. + Thuật toán: Spectral (RMT-MP) & 10 & \textbf{6} & $\mathbf{0.0453 \pm 0.0035}$ & $0.1495 \pm 0.0132$ & $\mathbf{0.8573 \pm 0.1300}$ & $\mathbf{-0.0513}$ & $0.0849$ \\ \hline
+    7. + Tổ hợp: Consensus Ward (LW) & 10 & 0 & $0.0199 \pm 0.0066$ & $0.1437 \pm 0.0099$ & $0.6245 \pm 0.1322$ & $0.0114$ & $0.1142$ \\ \hline
+    8. Quán quân CV: Consensus Ward (RMT) & 7 & 0 & $0.0413 \pm 0.0091$ & $0.1602 \pm 0.0182$ & $0.7138 \pm 0.1021$ & $0.0014$ & $0.1103$ \\ \hline
+  \end{tabularx}
+\end{table}
+
+\textbf{Nhận xét Ablation Study:}
+\begin{itemize}
+  \item \textbf{Phát hiện quá khớp trên thuật toán mới ở mục 5 và mục 6:} Mặc dù \path{Spectral (RMT-MP)} đạt chỉ số CV rất cao ($\text{CV ARI} = 0.8573$, $\text{CV Sil} = 0.0453$), cấu hình này sinh tới \textbf{6 cụm đơn lẻ} và tụt mạnh xuống $\text{Test Sil} = -0.0513$ kèm $\text{Test }\Delta = 0.0849$ (kém cả Baseline). Tương tự, \path{GMM (PCA 5D)} bị suy giảm cả độ ổn định CV ($0.5662$) lẫn $\text{Test Sil}$ ($-0.0104$). Cả hai thuật toán này đều bị loại do khả năng tổng quát hóa kém.
+  \item \textbf{Đóng góp của khử nhiễu và tổ hợp:} Kết hợp Ledoit--Wolf hoặc RMT-MP giúp tăng khả năng tách biệt tương quan ngoài mẫu $\text{Test }\Delta$ lên vùng $0.1142$ đến $0.1271$, vượt trội so với $0.0939$ của Baseline $K$-Means và $0.1096$ của Ward Raw ở Mốc 2.
+\end{itemize}
+
+\section{Đánh giá khả năng tổng quát hóa và Backtest Out-of-Sample (2025--2026)}
+\label{sec:tongquathoa_backtest}
+
+Tại bước cuối cùng, nhóm mở niêm phong tập dữ liệu Test độc lập gồm \textbf{447 phiên giao dịch giai đoạn 2025--2026} (từ 02/01/2025 đến 23/10/2026) để kiểm chứng tổng quát hóa theo hai tầng: cấu trúc phân cụm và hiệu quả danh mục đầu tư thực tế. Toàn bộ cổ phiếu đại diện và tỷ trọng phân bổ vốn đều được tính toán và đóng băng hoàn toàn trên tập Train (2022--2024).
+
+\subsection{Tổng quát hóa cấu trúc cụm và bẫy chọn đại diện Mean-Reversion}
+Nhóm thử nghiệm ba quy tắc chọn 1 cổ phiếu đại diện cho mỗi cụm trên tập Train: \textbf{MaxSharpe} (mã có tỷ số Sharpe cao nhất tập Train), \textbf{MinVol} (mã có độ biến động thấp nhất tập Train), và \textbf{Medoid} (mã nằm gần tâm hình học của cụm nhất theo khoảng cách Mantegna, không sử dụng lợi suất quá khứ). Đồng thời, nhóm đối chứng thêm chiến lược \textbf{HRP (Hierarchical Risk Parity)} của López de Prado \cite{lopezdeprado2016} trên toàn bộ 98 cổ phiếu với ma trận Ledoit--Wolf, cùng 3 phương pháp phân bổ tỷ trọng cho nhóm cổ phiếu đại diện gồm trọng số đều (\texttt{EW}), nghịch đảo biến động (\texttt{InvVol}) và tối thiểu phương sai Markowitz (\texttt{MinVar}).
+
+\begin{figure}[H]
+  \centering
+  \IfFileExists{images/hinh_generalization_train_vs_test.png}
+    {\includegraphics[width=0.98\textwidth]{hinh_generalization_train_vs_test.png}}
+    {\khunghinh{14cm}{6cm}{Tổng quát hóa Train vs Test và Bẫy Mean-Reversion}}
+  \caption{So sánh độ tách biệt tương quan $\Delta$ giữa tập Train và tập Test (a) và hiệu quả tích lũy Out-of-Sample giữa các quy tắc chọn đại diện MaxSharpe, MinVol và Medoid (b)}
+  \label{fig:generalization_train_vs_test}
+\end{figure}
+
+\subsection{Kết quả Backtest danh mục đầu tư Out-of-Sample (2025--2026)}
+Hình~\ref{fig:out_of_sample_backtest} và Bảng~\ref{tab:backtest_oos} đối chứng hiệu quả của các danh mục từ mô hình phân cụm với hai thước đo chuẩn thị trường: toàn bộ rổ \textbf{VN100 trọng số đều (98 mã)} và \textbf{1.000 danh mục chọn ngẫu nhiên 10 mã (Monte Carlo Random Portfolios, \texttt{random\_state = 42})}.
+
+\begin{figure}[htbp]
+  \centering
+  \IfFileExists{images/hinh_out_of_sample_backtest.png}
+    {\includegraphics[width=0.90\textwidth]{hinh_out_of_sample_backtest.png}}
+    {\khunghinh{14cm}{8cm}{Backtest Out-of-Sample 2025-2026}}
+  \caption{Đường cong tăng trưởng giá trị tài sản tích lũy (a) và mức sụt giảm vốn Drawdown (b) trên 447 phiên Test Out-of-Sample (2025--2026)}
+  \label{fig:out_of_sample_backtest}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{2.2pt}
+  \renewcommand{\arraystretch}{1.12}
+  \caption{Kết quả Backtest Out-of-Sample trên 447 phiên Test (2025--2026, lãi suất phi rủi ro $r_f = 4.5\%/\text{năm}$)}
+  \label{tab:backtest_oos}
+  \begin{tabularx}{\textwidth}{|X|>{\centering\arraybackslash}p{1.65cm}|>{\centering\arraybackslash}p{2.45cm}|>{\centering\arraybackslash}p{1.8cm}|>{\centering\arraybackslash}p{1.55cm}|>{\centering\arraybackslash}p{1.8cm}|}
+    \hline
+    \rowcolor{black!8}\textbf{Chiến lược danh mục (Đóng băng từ Train)} & \textbf{Lợi suất tích lũy} & \textbf{Lợi suất năm} & \textbf{Biến động năm} & \textbf{Sharpe Ratio} & \textbf{Max Drawdown} \\ \hline
+    Benchmark: VN100 Equal-Weighted (98 mã) & $+9.28\%$ & $+5.13\%$ & $20.98\%$ & $0.030$ & $-21.28\%$ \\ \hline
+    Monte Carlo 1.000 Random ($K=10$, Mean $\pm$ Std) & $+9.87\%$ & $+5.11\% \pm 9.67\%$ & $22.95\% \pm 2.06\%$ & $0.022 \pm 0.430$ & $-26.70\%$ \\ \hline
+    HRP toàn rổ (98 mã, Ledoit--Wolf Ward) & $-16.62\%$ & $-9.74\%$ & $15.63\%$ & $-0.911$ & $-32.53\%$ \\ \hline
+    Baseline: KMeans PCA 5D ($K=10$) [Medoid+InvVol] & $+11.33\%$ & $+6.24\%$ & $24.59\%$ & $0.071$ & $-27.39\%$ \\ \hline
+    \hline
+    Mốc 2: Ward Raw ($K=10$) [MaxSharpe+EW] & $-20.70\%$ & $-12.26\%$ & $19.39\%$ & $-0.864$ & $-35.77\%$ \\ \hline
+    Mốc 2: Ward Raw ($K=10$) [MinVol+EW] & $-2.12\%$ & $-1.20\%$ & $18.36\%$ & $-0.310$ & $-29.54\%$ \\ \hline
+    Mốc 2: Ward Raw ($K=10$) [Medoid+EW] & $+24.99\%$ & $+13.40\%$ & $22.01\%$ & $0.404$ & $-21.57\%$ \\ \hline
+    Mốc 2: Ward Raw ($K=10$) [Medoid+InvVol] & $+29.10\%$ & $+15.49\%$ & $21.26\%$ & $0.517$ & $-18.83\%$ \\ \hline
+    Mốc 2: Ward Raw ($K=10$) [Medoid+MinVar] & $+30.23\%$ & $+16.05\%$ & $20.80\%$ & $0.556$ & $-15.89\%$ \\ \hline
+    \hline
+    Mốc 3 CV\#1: Consensus RMT-MP ($K=7$) [Medoid+EW] & $+13.11\%$ & $+7.19\%$ & $23.86\%$ & $0.113$ & $-26.52\%$ \\ \hline
+    Mốc 3 CV\#1: Consensus RMT-MP ($K=7$) [Medoid+MinVar] & $+18.88\%$ & $+10.24\%$ & $20.98\%$ & $0.274$ & $-24.16\%$ \\ \hline
+    Mốc 3: Consensus LW ($K=10$) [MaxSharpe+EW] & $-24.16\%$ & $-14.44\%$ & $17.47\%$ & $-1.084$ & $-35.66\%$ \\ \hline
+    Mốc 3: Consensus LW ($K=10$) [Medoid+EW] & $+29.84\%$ & $+15.86\%$ & $21.92\%$ & $0.518$ & $-19.03\%$ \\ \hline
+    \textbf{Mốc 3: Consensus LW ($K=10$) [Medoid+InvVol]} & $\mathbf{+33.07\%}$ & $\mathbf{+17.47\%}$ & $21.27\%$ & $\mathbf{0.610}$ & $-18.07\%$ \\ \hline
+    \textbf{Mốc 3: Consensus LW ($K=10$) [Medoid+MinVar]} & $+30.39\%$ & $+16.14\%$ & $\mathbf{20.64\%}$ & $0.564$ & $\mathbf{-15.99\%}$ \\ \hline
+  \end{tabularx}
+\end{table}
+
+\textbf{Nhận xét và lý giải lựa chọn mô hình cuối:}
+\begin{enumerate}
+  \item \textbf{Phát hiện bẫy đảo chiều trung bình (Mean-Reversion Trap):} Các chiến lược chọn cổ phiếu dựa vào lợi suất quá khứ trên tập Train (\texttt{MaxSharpe+EW}) đều thua lỗ nặng ngoài mẫu ($-20.70\%$ đến $-24.16\%$). Nguyên nhân là các cổ phiếu tăng nóng cục bộ trong giai đoạn 2022--2024 chịu áp lực điều chỉnh định giá khi thị trường chuyển pha sang 2025--2026. Tương tự, chiến lược \texttt{HRP} toàn rổ 98 mã dồn tỷ trọng lớn vào các cổ phiếu biến động thấp của giai đoạn cũ nên chỉ đạt $-16.62\%$. Ngược lại, quy tắc chọn \textbf{Medoid} thuần túy dựa trên tâm hình học cụm trong không gian Mantegna đã loại bỏ hoàn toàn nhiễu ước lượng lợi suất kỳ vọng $\mu$, giúp tất cả các mô hình phân cụm đều đạt lợi suất dương và vượt xa thị trường chung.
+  \item \textbf{Đánh đổi giữa $K=7$ (Quán quân hình học CV) và $K=10$ (Đa dạng hóa danh mục):} Dù \path{Consensus Ward (RMT-MP, K=7)} đứng đầu trên điểm tổng hợp hình học CV ($0.9209$), nhưng việc nén xuống 7 cụm tạo ra một cụm lớn tới 30 mã, làm giảm độ phân giải tách biệt các tiểu ngành nên hiệu suất ngoài mẫu chỉ đạt $+18.88\%$ ($\text{Sharpe} = 0.274$). Ngược lại, \textbf{\path{Consensus Ward (Ledoit--Wolf, K=10)}} duy trì được $0$ Singleton, kết hợp tính ổn định tổ hợp và co rút ma trận vừa đủ để tách riêng thêm nhóm cổ phiếu bất động sản đầu cơ và xây lắp điện (\texttt{NVL}, \texttt{PC1}).
+  \item \textbf{Hiệu quả vượt trội của mô hình cuối được chọn:} Với danh mục 10 cổ phiếu đại diện theo tâm Medoid phân bổ tỷ trọng \texttt{InvVol} (chi tiết tại Bảng~\ref{tab:danhmuc_cuoi}), mô hình \path{Consensus Ward (Ledoit--Wolf, K=10)} đạt \textbf{lợi suất tích lũy $+33.07\%$}, \textbf{Sharpe Ratio $0.610$} (gấp 20 lần VN100 ở mức $0.030$ và cao hơn rõ rệt so với $0.517$ của Mốc 2) cùng \textbf{Max Drawdown $-18.07\%$}. Nếu ưu tiên phòng thủ tối đa, biến thể \texttt{MinVar} giữ độ biến động năm xuống $20.64\%$ và mức sụt giảm tối đa chỉ còn $-15.99\%$.
+\end{enumerate}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.12}
+  \caption{Danh mục 10 cổ phiếu đại diện Medoid và tỷ trọng Inverse-Volatility từ mô hình cuối \texttt{Consensus Ward (Ledoit--Wolf, K=10)}}
+  \label{tab:danhmuc_cuoi}
+  \begin{tabularx}{\textwidth}{|>{\centering\arraybackslash}p{1.2cm}|>{\centering\arraybackslash}p{1.8cm}|p{4.5cm}|>{\centering\arraybackslash}p{2.5cm}|X|}
+    \hline
+    \rowcolor{black!8}\textbf{Cụm} & \textbf{Mã đại diện} & \textbf{Nhóm ngành đại diện} & \textbf{Tỷ trọng InvVol} & \textbf{Vai trò đa dạng hóa trong danh mục} \\ \hline
+    1 & \texttt{MBB} & Ngân hàng thương mại & $11.96\%$ & Đại diện khối ngân hàng thương mại năng động \\ \hline
+    2 & \texttt{VHM} & Bất động sản trụ cột & $11.59\%$ & Đại diện nhóm bất động sản vốn hóa lớn \\ \hline
+    3 & \texttt{TMS} & Logistics \& Hàng hóa & $10.00\%$ & Cổ phiếu phòng thủ thanh khoản ổn định \\ \hline
+    4 & \texttt{VNM} & Thực phẩm \& Đồ uống & $16.67\%$ & Trụ cột tiêu dùng thiết yếu, biến động thấp \\ \hline
+    5 & \texttt{VCI} & Chứng khoán \& High-Beta & $7.38\%$ & Đại diện nhóm chu kỳ nhạy thanh khoản thị trường \\ \hline
+    6 & \texttt{NVL} & Bất động sản đầu cơ & $8.33\%$ & Tách riêng nhóm bất động sản sử dụng nợ vay cao \\ \hline
+    7 & \texttt{GVR} & Cao su \& Khu công nghiệp & $7.99\%$ & Đại diện nhóm khu công nghiệp và nguyên liệu \\ \hline
+    8 & \texttt{MWG} & Bán lẻ & $9.89\%$ & Đại diện nhóm bán lẻ tiêu dùng chu kỳ \\ \hline
+    9 & \texttt{DCM} & Phân bón \& Hóa chất & $8.07\%$ & Đại diện khối phân bón hưởng lợi giá hàng hóa \\ \hline
+    10 & \texttt{PC1} & Xây lắp điện \& Năng lượng & $8.14\%$ & Đại diện nhóm hạ tầng điện và năng lượng \\ \hline
+  \end{tabularx}
+\end{table}

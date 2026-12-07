@@ -1,0 +1,118 @@
+\chapter{Đánh giá độ ổn định liên pha và đối chiếu phân ngành ICB}
+\label{chap:danhgia_on_dinh_icb}
+
+\section{Phương pháp phân định ba pha thị trường và Ma trận tương đồng ARI liên pha}
+\label{sec:on_dinh_lien_pha}
+
+Thị trường chứng khoán Việt Nam trong giai đoạn In-Sample (2022--2024, gồm 739 phiên giao dịch của 98 cổ phiếu VN100) trải qua ba chế độ vĩ mô (Regimes) hoàn toàn phân hóa:
+\begin{itemize}
+  \item \textbf{Pha 1 (Năm 2022 -- Downtrend / Khủng hoảng thanh khoản):} 245 phiên giao dịch. VN-Index giảm sâu từ đỉnh $1.530$ điểm xuống vùng $900$ điểm do áp lực thắt chặt tiền tệ và các sự kiện thanh tra thị trường trái phiếu doanh nghiệp, hiện tượng giải chấp chéo diện rộng.
+  \item \textbf{Pha 2 (Năm 2023 -- Sideway / Tạo đáy, Tích lũy biên hẹp):} 247 phiên giao dịch. Thị trường hấp thụ các khó khăn về thanh khoản nợ, giao dịch giằng co quanh vùng $1.050$--$1.200$ điểm, dòng tiền phân hóa theo câu chuyện tái cơ cấu.
+  \item \textbf{Pha 3 (Năm 2024 -- Recovery / Phục hồi từng phần):} 247 phiên giao dịch. Lãi suất điều hành hạ nhiệt, dòng tiền rẻ quay trở lại thúc đẩy sóng hồi phục tại các nhóm ngành dẫn dắt.
+\end{itemize}
+
+\subsection{Ma trận Adjusted Rand Index (ARI) giữa các chu kỳ độc lập}
+Để kiểm chứng tính bền vững, mô hình Bottom-Up Ward ($K=10$) được huấn luyện độc lập trên từng pha con và so sánh chéo bằng chỉ số Adjusted Rand Index (ARI $\in [-1, 1]$) \cite{hubert1985}. Chỉ số ARI loại bỏ yếu tố ngẫu nhiên (Chance-corrected): $\text{ARI} = 1.0$ thể hiện hai phân hoạch giống hệt nhau, $\text{ARI} = 0.0$ tương đương với phép gán nhãn ngẫu nhiên.
+
+Kết quả đo lường ma trận tương đồng ARI liên pha được thể hiện tại Bảng~\ref{tab:matran_ari_lienpha}.
+
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{table}[H]
+  \centering
+  \caption{Ma trận chỉ số Adjusted Rand Index (ARI) giữa 3 pha thị trường và Toàn kỳ Train}
+  \label{tab:matran_ari_lienpha}
+  \begin{tabularx}{\textwidth}{|p{3.5cm}|>{\centering\arraybackslash}p{2.2cm}|>{\centering\arraybackslash}p{2.2cm}|>{\centering\arraybackslash}p{2.2cm}|X|}
+    \hline
+    \rowcolor{black!8}\textbf{Giai đoạn thị trường} & \textbf{Pha 2022 (Downtrend)} & \textbf{Pha 2023 (Tích lũy)} & \textbf{Pha 2024 (Phục hồi)} & \textbf{Toàn kỳ Train (2022--2024)} \\ \hline
+    \textbf{Pha 2022 (Downtrend)} & $1.0000$ & $0.3074$ & $0.3413$ & $\mathbf{0.5686}$ (Neo cấu trúc) \\ \hline
+    \textbf{Pha 2023 (Tích lũy)} & $0.3074$ & $1.0000$ & $0.3173$ & $0.3623$ \\ \hline
+    \textbf{Pha 2024 (Phục hồi)} & $0.3413$ & $0.3173$ & $1.0000$ & $0.3427$ \\ \hline
+    \textbf{Trung bình cặp pha} & \multicolumn{3}{c|}{$\overline{\text{ARI}} = \mathbf{0.3220 \pm 0.0142}$} & $\overline{\text{ARI}}_{\text{Full}} = \mathbf{0.4245}$ \\ \hline
+  \end{tabularx}
+\end{table}
+\endgroup
+
+\begin{figure}[H]
+  \centering
+  \IfFileExists{images/hinh_temporal_stability_ari.png}
+    {\includegraphics[width=0.88\textwidth]{hinh_temporal_stability_ari.png}}
+    {\khunghinh{12cm}{7cm}{Biểu đồ nhiệt Ma trận ARI liên pha}}
+  \caption{Biểu đồ nhiệt ma trận Adjusted Rand Index (ARI) đánh giá độ ổn định phân cụm qua 3 pha thị trường}
+  \label{fig:temporal_stability_ari}
+\end{figure}
+
+\subsection{Biện luận kinh tế cho mức độ ổn định \texorpdfstring{$\overline{\text{ARI}} \approx 0.32$}{ARI ~ 0.32}}
+So sánh với mô hình Baseline $K$-Means PCA 5D ($\overline{\text{ARI}}_{\text{base}} = 0.3493 \pm 0.0294$), mô hình đề xuất có độ lệch chuẩn liên pha cực thấp ($\pm 0.0142$, thấp hơn một nửa so với Baseline $\pm 0.0294$), chứng minh tính ổn định đồng đều vượt trội.
+
+\textbf{Ý nghĩa tài chính sâu sắc của con số $\overline{\text{ARI}} = 0.3220$:}  
+Trong tài chính định lượng, hệ số tương quan giữa các tài sản là một quá trình phi dừng biến thiên động theo chu kỳ kinh tế (Dynamic Non-Stationary Correlations). Nếu một mô hình phân cụm cho $\text{ARI} \to 1.0$ xuyên suốt các pha, mô hình đó thực chất đang bị cứng nhắc, hoàn toàn mất khả năng nhận diện sự luân chuyển của dòng tiền. Ngược lại, $\text{ARI} \approx 0.0$ phản ánh cấu trúc ngẫu nhiên vô giá trị.  
+Giá trị thực nghiệm $\overline{\text{ARI}} = 0.3220 \pm 0.0142$ là vùng giá trị tối ưu: vừa giữ được khung xương tương quan cốt lõi của các ngành trọng yếu, vừa đủ nhạy cảm để thích nghi với sự thay đổi của môi trường vĩ mô.
+
+Đặc biệt, kết quả tại Bảng~\ref{tab:matran_ari_lienpha} cho thấy \textbf{Pha Downtrend 2022 đạt $\text{ARI} = 0.5686$ với toàn kỳ Train}. Kết quả này phản ánh rằng trong các giai đoạn thị trường giảm sâu, mối quan hệ tương quan đồng pha giữa các cổ phiếu bộc lộ rõ nét hơn, qua đó giữ vai trò định hình khung cấu trúc chính của toàn bộ tập huấn luyện.
+
+\section{Đối chiếu định lượng với phân ngành chuẩn ICB cấp 1}
+\label{sec:doi_chieu_icb}
+
+Tập 98 cổ phiếu VN100 được ánh xạ về 12 nhóm phân loại dựa trên 11 ngành chuẩn ICB cấp 1 cùng nhóm Khác/Hỗn hợp, bao gồm Bất động sản, Ngân hàng, Tài nguyên Cơ bản, Dịch vụ tài chính, Xây dựng \& Vật liệu, Thực phẩm \& Đồ uống, Bán lẻ, Hóa chất, Tiện ích, Hàng \& Dịch vụ Công nghiệp, Công nghệ Thông tin và Khác/Hỗn hợp.
+
+Để đánh giá mức độ tương đồng thông tin giữa cấu trúc cụm học máy và hệ thống phân ngành ICB truyền thống, nhóm tính toán các thước đo tương đồng thông tin (Information Theoretic Measures) \cite{vinh2010} tại Bảng~\ref{tab:chiso_icb}.
+
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{table}[H]
+  \centering
+  \caption{Các chỉ số đối sánh định lượng giữa 10 cụm máy học và phân ngành chuẩn ICB}
+  \label{tab:chiso_icb}
+  \begin{tabularx}{\textwidth}{|p{4.5cm}|>{\centering\arraybackslash}p{2.5cm}|X|}
+    \hline
+    \rowcolor{black!8}\textbf{Chỉ số kiểm định thông tin} & \textbf{Giá trị đo lường} & \textbf{Ý nghĩa thống kê và thực tiễn} \\ \hline
+    \textbf{Normalized Mutual Information (NMI)} & $\mathbf{0.5339}$ & Mức độ chia sẻ thông tin tương hỗ giữa cụm máy học và ngành ICB đạt $53.39\%$. \\ \hline
+    \textbf{$V$-Measure} & $\mathbf{0.5339}$ & Trung bình điều hòa cân bằng giữa tính thuần nhất và tính hoàn thiện. \\ \hline
+    \textbf{Homogeneity (Độ thuần nhất)} & $\mathbf{0.5158}$ & Đa số các cụm máy học chỉ chứa các cổ phiếu thuộc về số ít nhóm ngành nhất định. \\ \hline
+    \textbf{Completeness (Độ hoàn thiện)} & $\mathbf{0.5533}$ & Các cổ phiếu cùng một ngành ICB có xu hướng được gom vào cùng cụm. \\ \hline
+    \textbf{Purity (Độ tinh khiết cụm)} & $\mathbf{56.12\%}$ & Chiếm đa số ($55/98$ cổ phiếu mang nhãn ngành chi phối trong từng cụm). \\ \hline
+    \textbf{Adjusted Rand Index ($ARI_{\text{ICB}}$)} & $\mathbf{0.2895}$ & Xác nhận mối liên kết có ý nghĩa thống kê giữa cụm máy học và phân ngành kinh tế. \\ \hline
+  \end{tabularx}
+\end{table}
+\endgroup
+
+\begin{figure}[H]
+  \centering
+  \IfFileExists{images/hinh_crosstab_clusters_vs_icb.png}
+    {\includegraphics[width=0.98\textwidth]{hinh_crosstab_clusters_vs_icb.png}}
+    {\khunghinh{14cm}{7cm}{Bảng chéo Cụm vs ICB}}
+  \caption{Bảng chéo (Crosstab Matrix) trực quan hóa phân bố của 10 cụm máy học theo 11 nhóm ngành ICB}
+  \label{fig:crosstab_clusters_vs_icb}
+\end{figure}
+
+\section{Bóc tách ba nhóm hình thái cụm tài chính đặc thù}
+\label{sec:3_hinh_thai_cum}
+
+Phân tích ma trận phân bố chéo tại Hình~\ref{fig:crosstab_clusters_vs_icb} làm sáng tỏ ba hình thái kinh tế đặc thù của thị trường chứng khoán Việt Nam:
+
+\subsection{Hình thái 1: Các cụm thuần khiết 100\% ngành (Domain Confirmation)}
+Mô hình học máy xác nhận tính gắn kết nội tại cao của ba nhóm ngành then chốt mà không cần thông tin nhãn giám sát:
+\begin{itemize}
+  \item \textbf{Cụm 6 (13 Cổ phiếu Ngân hàng -- Thuần khiết 100\%):}  
+  Gồm toàn bộ 13 ngân hàng thương mại cổ phần tư nhân và quốc doanh năng động: \texttt{ACB, BID, CTG, HDB, LPB, MBB, MSB, OCB, SHB, STB, TPB, VIB, VPB}. Nhóm này có tốc độ tăng trưởng tín dụng cao, huy động vốn lớn và biến động cực kỳ đồng pha theo chu kỳ chính sách tiền tệ của Ngân hàng Nhà nước.
+  \item \textbf{Cụm 3 (4 Cổ phiếu Hóa chất \& Phân bón -- Thuần khiết 100\%):}  
+  Gồm 4 doanh nghiệp: \texttt{BFC, DCM, DGC, DPM}. Nhóm này có tương quan đồng biến động nội tại rất cao ($d \approx 0.47 - 0.52$) do cùng chịu sự chi phối trực tiếp từ chu kỳ giá phân bón Urea thế giới và chi phí khí đầu vào.
+  \item \textbf{Cụm 8 (3 Cổ phiếu Hệ sinh thái Vingroup -- Thuần khiết 100\%):}  
+  Gồm 3 mã trụ cột: \texttt{VIC, VHM, VRE}. Nhóm cổ phiếu này có dòng tiền sở hữu chéo và biến động đồng pha đặc thù, tách biệt hoàn toàn khỏi các doanh nghiệp bất động sản dân cư thông thường.
+\end{itemize}
+
+\subsection[Cụm liên ngành dòng tiền High-Beta]{Hình thái 2: Cụm liên ngành dòng tiền High-Beta (Market Co-Movement)}
+Phát hiện ấn tượng nhất của mô hình học máy nằm ở \textbf{Cụm 2 (10 Cổ phiếu)}:
+\begin{itemize}
+  \item Mô hình gom chính xác \textbf{7 mã Dịch vụ tài chính / Chứng khoán} (\texttt{BSI, CTS, FTS, HCM, SSI, VCI, VND}) và \textbf{3 mã Thép / Tài nguyên cơ bản} (\texttt{HPG, HSG, NKG}).
+  \item \textbf{Bản chất kinh tế vượt qua nhãn kế toán:} Theo chuẩn phân ngành hành chính ICB, Thép thuộc nhóm ``Tài nguyên Cơ bản'', còn Chứng khoán thuộc nhóm ``Dịch vụ Tài chính''. Tuy nhiên, trên thị trường chứng khoán Việt Nam, đây là hai nhóm cổ phiếu chu kỳ độ nhạy cao (High-Beta Cyclicals) điển hình. Khi thanh khoản thị trường tăng mạnh và lãi suất hạ, cả dòng Chứng khoán và dòng Thép đều thu hút dòng tiền đầu cơ tăng cùng chiều, và ngược lại khi thị trường điều chỉnh, cả hai cùng giảm đồng pha. Mô hình học máy đã tách đúng mối liên kết dòng tiền thực tế này, điều mà phân loại ICB tĩnh không phản ánh được.
+\end{itemize}
+
+\subsection{Hình thái 3: Nhóm phòng thủ, vốn hóa lớn và điều tiết chỉ số (Defensive Regulators)}
+\begin{itemize}
+  \item \textbf{Cụm 10 (8 Cổ phiếu):} Gom các Ngân hàng quốc doanh thận trọng (\texttt{VCB, TCB, SSB}) cùng các doanh nghiệp đầu ngành tiêu dùng, dịch vụ thiết yếu có beta thấp và dòng tiền ổn định (\texttt{VNM, SAB, VJC, SCS, VPI}). Nhóm cổ phiếu này ít chịu ảnh hưởng từ tâm lý đầu cơ ngắn hạn, đóng vai trò neo giữ và điều tiết chỉ số VN-Index.
+  \item \textbf{Cụm 9 (3 Cổ phiếu Bất động sản Khu công nghiệp \& Hạ tầng):} Gồm \texttt{SZC, VCG, KBC}, hưởng lợi trực tiếp từ làn sóng dịch chuyển dòng vốn đầu tư trực tiếp nước ngoài (FDI) và tiến độ giải ngân vốn đầu tư công của Chính phủ.
+\end{itemize}

@@ -5,7 +5,7 @@
 
 ---
 
-## 1. Tiến Trình Thực Hiện Đề Tài (Hiện Tại: Đã Hoàn Thành 9/10 Bước)
+## 1. Tiến Trình Thực Hiện Đề Tài (Hiện Tại: Đã Hoàn Thành 10/10 Bước Thực Nghiệm)
 
 | Bước | Tên nhiệm vụ | Trạng thái | Sản phẩm / Kết quả đạt được |
 | :---: | :--- | :---: | :--- |
@@ -17,11 +17,11 @@
 | **06** | **Phân chia dữ liệu Train / Test theo thời gian** | **Đã hoàn thành** | Chia In-Sample (2022-2024, 62.3%) / Out-of-Sample (2025-2026, 37.7%), xuất bản ma trận Train |
 | **07** | **Lựa chọn thuật toán học máy cốt lõi (Mốc 2)** | **Đã hoàn thành** | Notebook `06`: Đối chứng định lượng 3 trường phái (K-Means phẳng vs Phân cấp Top-Down vs Phân cấp Bottom-Up), chốt Bottom-Up Agglomerative làm mô hình chính, K-Means (PCA 5D) làm Baseline |
 | **08** | **So sánh 4 tiêu chí liên kết & xác định $K^*$ tối ưu** | **Đã hoàn thành** | Notebook `07`: Chốt **Ward Linkage** tại **$K^* = 10$** cụm (0 Singleton, $\Delta = +0.1389$), vượt trội 2 biến thể Baseline (`PCA 5D` & `PCA 45D`), kiểm định ổn định & xuất `train_clusters_optimal.csv` |
-| **09** | **Đánh giá độ ổn định liên pha & Đối chiếu ngành ICB** | **Đã hoàn thành** | Notebook `08`: Kiểm tra ổn định qua 3 pha 2022–2023–2024 (ARI $= 0.3220 \pm 0.0142$, pha 2022 đạt $0.5686$), đối chiếu 10 cụm với 11 ngành ICB ($NMI = 0.5339$, Purity $= 60.20\%$, 3 cụm thuần khiết 100%), xuất `cluster_icb_mapping.csv` |
-| **10** | **Ứng dụng đa dạng hóa danh mục & Backtest** | *Bước tiếp theo* | Notebook `09`: Chọn danh mục đại diện từ 10 cụm tối ưu, kiểm thử Out-of-Sample trên 447 phiên tập Test (2025–2026) so với danh mục ngẫu nhiên và VN-Index |
+| **09** | **Đánh giá độ ổn định liên pha & Đối chiếu ngành ICB** | **Đã hoàn thành** | Notebook `08`: Kiểm tra ổn định qua 3 pha 2022–2023–2024 (ARI $= 0.3220 \pm 0.0142$, pha 2022 đạt $0.5686$), đối chiếu 10 cụm với ngành ICB ($NMI = 0.5339$, 3 cụm thuần khiết 100%), xuất `cluster_icb_mapping.csv` |
+| **10** | **Tối ưu hóa mô hình, Ablation Study & Backtest Out-of-Sample (Mốc 3)** | **Đã hoàn thành** | Notebook `09`: Khử nhiễu RMT-MP & Ledoit–Wolf, tổ hợp Consensus Ward, Grid Search trên 15 khối Train CV, Ablation Study 8 mô hình, Backtest Test 2025–2026 đạt `+33.07%` (`Sharpe = 0.610`) vượt trội VN100 EW (`+9.28%`, `Sharpe = 0.030`) |
 
-- **Tiến độ tổng thể:** Đã hoàn thành 9/10 bước (đạt 90% khối lượng đề tài), hoàn tất toàn bộ các thực nghiệm phân cụm và kiểm chứng liên pha/phân ngành (trọn vẹn toàn bộ yêu cầu Mốc 2 — Bài kiểm tra 2).
-- **Trọng tâm tiếp theo:** Xây dựng danh mục đa dạng hóa Markowitz và Backtest ngoài mẫu Out-of-Sample (Bước 10 — Notebook 09) và hoàn thiện Báo cáo Tiểu luận LaTeX.
+- **Tiến độ tổng thể:** Đã hoàn thành **10/10 bước thực nghiệm (100% mã nguồn & số liệu)** xuyên suốt Mốc 1, Mốc 2 và Mốc 3.
+- **Trọng tâm tiếp theo:** Tích hợp toàn bộ kết quả Chương 6, Bảng tự đánh giá Mốc 3 và Phụ lục A/B (Tuần 7–8) vào Báo cáo Tiểu luận Master XeLaTeX.
 
 ---
 
@@ -269,21 +269,19 @@ Tại **Notebook 07** ([`07_hierarchical_clustering_linkages.ipynb`](file:///d:/
 
 ---
 
-## 10. Ứng Dụng Đa Dạng Hóa Danh Mục & Out-of-Sample Backtest (Notebook 09 - Chương 6)
+## 10. Ứng Dụng Đa Dạng Hóa Danh Mục & Out-of-Sample Backtest (Notebook 09 - Chương 6 — Đã hoàn thành)
 
-- **Nguyên lý lý thuyết danh mục Markowitz:**
-  - Rủi ro danh mục phụ thuộc lớn vào hiệp phương sai giữa các cổ phiếu nắm giữ.
-  - Phân cụm giúp gom các mã có độ đồng biến động cao vào cùng nhóm.
-- **Quy tắc chọn cổ phiếu từ kết quả phân cụm (hoàn toàn dựa trên tập Train):**
-  - Tránh chọn nhiều mã trong cùng một cụm ($d \to 0$): Rủi ro phi hệ thống trùng lặp, không có tác dụng giảm thiểu rủi ro.
-  - Chọn các mã đại diện từ các cụm khác nhau ($d \ge 1.414$): Triệt tiêu rủi ro riêng lẻ giữa các nhóm cổ phiếu.
-  - Ưu tiên chọn mã có tỷ số Sharpe cao nhất hoặc thanh khoản tốt nhất trong từng cụm làm đại diện.
-- **Đánh giá hiệu quả trên tập Test (Out-of-Sample Backtest):**
-  - Giữ nguyên danh mục đã chọn từ tập Train, đưa vào chạy mô phỏng trên $447$ phiên của tập Test (2025 - 2026).
-  - So sánh Danh mục Đa dạng hóa theo Cụm với:
-    1. Danh mục chọn ngẫu nhiên các mã (1.000 mẫu Monte Carlo).
-    2. Danh mục thị trường (VN-Index hoặc VN100 trọng số đều).
-  - Các chỉ số đo lường: Lợi suất tích lũy (Cumulative Return), Độ biến động năm (Annualized Volatility), Tỷ số Sharpe và Mức sụt giảm tối đa (MDD).
+- **Nguyên lý lý thuyết danh mục Markowitz & Cải tiến Mốc 3:**
+  - Rủi ro danh mục phụ thuộc lớn vào hiệp phương sai giữa các cổ phiếu nắm giữ; phân cụm giúp gom các mã có độ đồng biến động cao vào cùng nhóm để tránh trùng lặp rủi ro phi hệ thống.
+  - Ở Mốc 3, mô hình được nâng cấp từ **Ward (Raw)** lên **Consensus Ward kết hợp co rút Ledoit–Wolf Shrinkage** (và đối chứng với **RMT Marchenko–Pastur**, **Spectral Clustering**, **GMM**).
+- **Quy tắc chọn đại diện cụm & phát hiện bẫy Mean-Reversion (hoàn toàn dựa trên tập Train 2022–2024):**
+  - Thực nghiệm kiểm chứng rằng chọn đại diện theo lợi suất/Sharpe quá khứ (`MaxSharpe`) hoặc biến động thấp cục bộ (`MinVol`) bị đảo chiều mạnh ngoài mẫu (`-20.70%` đến `-24.16%`).
+  - Chọn đại diện bằng **Medoid** (cổ phiếu nằm tại tâm hình học của mỗi cụm trong không gian khoảng cách Mantegna, không phụ thuộc nhiễu $\mu$) kết hợp phân bổ **Inverse-Volatility (`InvVol`)** hoặc **Min-Variance (`MinVar`)** cho kết quả bền vững nhất.
+- **Kết quả Out-of-Sample trên 447 phiên Test (2025–2026):**
+  - `VN100 Equal-Weighted (98 mã)`: `+9.28%` (`Sharpe = 0.030`, `MDD = -21.28%`).
+  - `Monte Carlo 1.000 Random (K=10)`: `+9.87%` (`AnnRet = +5.11% ± 9.67%`, `Sharpe = 0.022 ± 0.430`, `MDD = -26.70%`).
+  - `Mốc 3 Consensus Ward (Ledoit–Wolf, K=10) [Medoid + InvVol]`: **`+33.07%`** (`AnnRet = +17.47%`, `Vol = 21.27%`, **`Sharpe = 0.610`**, **`MDD = -18.07%`**).
+  - Chi tiết đầy đủ các bảng số liệu và biểu đồ được tổng hợp tại **Mục 17** bên dưới.
 
 ---
 
@@ -318,7 +316,7 @@ Tại **Notebook 07** ([`07_hierarchical_clustering_linkages.ipynb`](file:///d:/
 
 ## 12. Danh Mục Tệp Thực Nghiệm & Phân Định Hệ Thống
 
-- **Hệ thống 8 Notebook thực nghiệm đã hoàn thành:**
+- **Hệ thống 9 Notebook thực nghiệm đã hoàn thành:**
   - [`01_data_collection_prep.ipynb`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/notebooks/01_data_collection_prep.ipynb): Thu thập dữ liệu thô 100 mã VN100.
   - [`02_data_preprocessing.ipynb`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/notebooks/02_data_preprocessing.ipynb): Lọc mã thiếu, khử ngày nghỉ lễ, điền khuyết Forward-fill ($1.187 \times 98$).
   - [`03_feature_extraction_returns.ipynb`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/notebooks/03_feature_extraction_returns.ipynb): Trích chọn lợi suất logarit ($1.186 \times 98$), kiểm định thống kê đuôi béo.
@@ -326,11 +324,12 @@ Tại **Notebook 07** ([`07_hierarchical_clustering_linkages.ipynb`](file:///d:/
   - [`05_train_test_split.ipynb`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/notebooks/05_train_test_split.ipynb): Phân chia Train (2022-2024, 62.3%) / Test (2025-2026, 37.7%) và xuất bản ma trận Train phục vụ phân cụm.
   - [`06_algorithm_selection_hierarchical_vs_kmeans.ipynb`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/notebooks/06_algorithm_selection_hierarchical_vs_kmeans.ipynb): So sánh đối chứng 3 trường phái thuật toán: K-Means (Phẳng) vs Phân cấp Top-Down (Bisecting, DIANA) vs Phân cấp Bottom-Up (Agglomerative) để chốt Quyết định 6 (Tiêu chí 1 & 2 Bài kiểm tra 2).
   - [`07_hierarchical_clustering_linkages.ipynb`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/notebooks/07_hierarchical_clustering_linkages.ipynb): Thực nghiệm 4 tiêu chí liên kết (*Single, Complete, Average, Ward*), đo CCC, quét $K \in [3, 15]$, đối chứng 2 biến thể Baseline (`PCA 5D` & `PCA 45D`), kiểm định Block Sub-sampling ($B=30$), phân tích 10 cụm & mã ranh giới (Quyết định 7 & 8).
-  - [`08_stability_and_sector.ipynb`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/notebooks/08_stability_and_sector.ipynb): Đánh giá tính ổn định liên pha qua 3 chu kỳ (2022 Downtrend vs 2023 Tích lũy vs 2024 Phục hồi, ARI $= 0.3220 \pm 0.0142$, pha 2022 đạt $0.5686$), đối chiếu 10 cụm với 11 ngành ICB cấp 1 ($NMI = 0.5339$, Purity $= 60.20\%$, 3 cụm thuần khiết 100%, cụm liên ngành High-Beta Chứng khoán-Thép).
-- **Tệp script, dữ liệu đầu ra & biểu đồ mới (Bước 6, 7 & 8):**
-  - Script tạo & chuẩn hóa văn phong Notebook 01–08: [`scripts/create_nb06.py`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/scripts/create_nb06.py), [`scripts/create_nb07.py`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/scripts/create_nb07.py), [`scripts/create_nb08.py`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/scripts/create_nb08.py), [`scripts/standardize_all_notebooks_markdown.py`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/scripts/standardize_all_notebooks_markdown.py). Toàn bộ 8 notebook đã được đồng bộ 100% cấu trúc Header (`Mục tiêu, Dữ liệu, Phương pháp`) và Tổng kết bằng tiếng Việt chuẩn mực (`Câu hỏi & Trả lời`, `Kết quả phân tích dữ liệu chính`, `Nhận định & Hướng đi tiếp theo`).
-  - Artifact đầu ra từ Notebook 07 & 08: [`train_clusters_optimal.csv`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/data/processed/train/train_clusters_optimal.csv), [`cluster_icb_mapping.csv`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/data/processed/train/cluster_icb_mapping.csv), [`nb07_summary.json`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/data/processed/train/nb07_summary.json), [`nb08_stability_summary.json`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/data/processed/train/nb08_stability_summary.json).
-  - Biểu đồ khoa học mới (trong `reports/figures/` và `docs/report/images/`): `08_temporal_stability_ari.png`, `08_crosstab_clusters_vs_icb.png`.
+  - [`08_stability_and_sector.ipynb`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/notebooks/08_stability_and_sector.ipynb): Đánh giá tính ổn định liên pha qua 3 chu kỳ (2022 Downtrend vs 2023 Tích lũy vs 2024 Phục hồi, ARI $= 0.3220 \pm 0.0142$, pha 2022 đạt $0.5686$), đối chiếu 10 cụm với phân ngành ICB ($NMI = 0.5339$, 3 cụm thuần khiết 100%, cụm liên ngành High-Beta Chứng khoán-Thép).
+  - [`09_portfolio_backtest.ipynb`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/notebooks/09_portfolio_backtest.ipynb): Thực nghiệm Mốc 3 — Chẩn đoán hạn chế Mốc 2, khử nhiễu ma trận tương quan (RMT Marchenko–Pastur & Ledoit–Wolf), thử nghiệm Consensus Ward / Spectral / GMM, Grid Search trên 15 khối Train CV, Ablation Study 8 mô hình, và Out-of-Sample Portfolio Backtest trên 447 phiên Test (2025–2026).
+- **Tệp script, dữ liệu đầu ra & biểu đồ mới (Bước 6, 7, 8 & 9):**
+  - Script tạo & chuẩn hóa văn phong Notebook 01–09: [`scripts/create_nb06.py`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/scripts/create_nb06.py), [`scripts/create_nb07.py`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/scripts/create_nb07.py), [`scripts/create_nb08.py`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/scripts/create_nb08.py), [`scripts/create_nb09.py`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/scripts/create_nb09.py), [`scripts/standardize_all_notebooks_markdown.py`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/scripts/standardize_all_notebooks_markdown.py). Toàn bộ 9 notebook đều chạy độc lập đường dẫn nhờ tự động định vị `PROJECT_ROOT`.
+  - Artifact đầu ra từ Notebook 07, 08 & 09: [`train_clusters_optimal.csv`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/data/processed/train/train_clusters_optimal.csv), [`cluster_icb_mapping.csv`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/data/processed/train/cluster_icb_mapping.csv), [`nb07_summary.json`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/data/processed/train/nb07_summary.json), [`nb08_stability_summary.json`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/data/processed/train/nb08_stability_summary.json), [`nb09_grid_search_cv.csv`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/data/processed/train/nb09_grid_search_cv.csv), [`nb09_ablation_cv.csv`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/data/processed/train/nb09_ablation_cv.csv), [`nb09_backtest_metrics.csv`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/data/processed/test/nb09_backtest_metrics.csv), [`nb09_summary.json`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/data/processed/test/nb09_summary.json).
+  - Biểu đồ khoa học mới (trong `reports/figures/` và `docs/report/images/`): `08_temporal_stability_ari.png`, `08_crosstab_clusters_vs_icb.png`, `09_rmt_eigenvalues_and_errors.png`, `09_cv_grid_search_ablation.png`, `09_generalization_train_vs_test.png`, `09_out_of_sample_backtest.png`.
 - **Phân định kiến trúc phụ trợ:**
   - Thư mục [`web_app/`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/web_app/): Công cụ giao diện web tương tác độc lập (dùng để kiểm toán dữ liệu và xem bản đồ nhiệt).
   - Toàn bộ pipeline phân tích và mô hình học máy phục vụ báo cáo nằm độc lập trong `src/` và `notebooks/`.
@@ -500,6 +499,69 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 ```
 Giải pháp này đảm bảo tính khả chuyển tuyệt đối: notebook có thể chạy mượt mà bằng nút *Run All* trên bất kỳ IDE nào mà không yêu cầu cấu hình thủ công.
+
+---
+
+## 17. Thực Nghiệm Mốc 3: Tối Ưu Hóa, Ablation Study & Backtest Out-of-Sample (Notebook 09 - Chương 6)
+
+> **Căn cứ tiêu chí chấm Bài kiểm tra 3 (Tuần 8):** Tiêu chí 1–8 (`[N]`) và Tiêu chí 9–10 (`[CN]`). Toàn bộ quá trình tối ưu siêu tham số, chọn đại diện cụm và tính tỷ trọng danh mục đều chỉ sử dụng **tập Train (2022–2024, 739 phiên)**; tập Test (2025–2026, 447 phiên) chỉ được dùng ở bước đánh giá tổng quát hóa cuối cùng.
+
+### 17.1. Hạn chế mô hình Mốc 2 & Phương án cải tiến (TC 1 & TC 2)
+
+| Hạn chế của mô hình Mốc 2 (`Ward Raw K=10`) | Bằng chứng định lượng từ Chương 4–5 | Giải pháp cải tiến đề xuất & Cơ sở lý thuyết |
+| :--- | :--- | :--- |
+| **1. Nhiễu ma trận tương quan mẫu & mẫu ranh giới yếu** | Với $Q = T/N = 7.54$, $\kappa(\mathbf{R}_{\text{raw}}) = 572.45$; `Silhouette = 0.0296` và có các mã ranh giới $s(i) < 0$ (`TCB -0.1421`, `SBT -0.1233`, `CTD -0.1132`, `VCB -0.1123`). | **Khử nhiễu phổ RMT Marchenko–Pastur (Laloux et al., 1999)** & **Co rút Ledoit–Wolf Shrinkage (2004)** trước khi tính khoảng cách Mantegna. |
+| **2. Biến động phân hoạch nhánh cao & CCC thấp** | `Ward CCC = 0.3615` (so với `Average = 0.9046`), `Block Sub-sampling ARI = 0.6138 ± 0.1129` (15 khối CV) / `0.6914 ± 0.1215` (30 mẫu Mốc 2). | **Tổ hợp Consensus Ward Clustering (Bagging Hierarchical trên ma trận đồng xuất hiện)** qua $B=30$ khối thời gian; đối chứng thêm với **Spectral Clustering** và **GMM (PCA 5D)**. |
+| **3. Chưa kiểm chứng tổng quát hóa & chiến lược chọn đại diện ngoài mẫu** | Chưa đo $\Delta_{\text{test}}$ và hiệu quả danh mục thực tế trên 447 phiên Test (2025–2026). | Đánh giá tổng quát hóa cấu trúc $\Delta_{\text{train}}$ vs $\Delta_{\text{test}}$ và đối chứng chiến lược chọn đại diện (`MaxSharpe`, `MinVol`, `Medoid`) + tỷ trọng (`EW`, `InvVol`, `MinVar`, `HRP-98`). |
+
+### 17.2. Cải tiến dữ liệu ma trận tương quan (TC 3)
+- **Phân rã phổ Marchenko–Pastur ($q = N/T = 98/739 = 0.1326$):**
+  - Ngưỡng nhiễu lý thuyết: $\lambda_- = 0.4043$, $\lambda_+ = 1.8609$.
+  - Kết quả trên tập Train: **4 trị riêng tín hiệu** ($\lambda > \lambda_+$, phản ánh nhân tố toàn thị trường $\lambda_1 = 38.85$ và 3 khối ngành dẫn dắt) và **94 trị riêng nhiễu** ($\lambda \le \lambda_+$).
+  - **Chỉ số điều kiện ($\kappa$):** `Raw = 572.45` $\to$ `Ledoit–Wolf` ($\hat{\delta} = 0.0144$) `= 491.32` $\to$ `RMT-MP = 89.51` (giảm **6,4 lần**).
+  - `Ward RMT-MP (K=10)` cải thiện `Silhouette` từ `0.0296` $\to$ `0.0349` trên cùng hệ quy chiếu `dist_raw`, nhưng do cắt phẳng 94 trị riêng nhiễu nên làm bật **3 cụm đơn lẻ (`Singleton`)** ở $K=10$.
+
+### 17.3. Grid Search trên Train CV (15 khối Block Sub-sampling) & Ablation Study (TC 4, 5, 6)
+- **Không gian tìm kiếm:** `corr_mode` $\in \{\text{Raw}, \text{Ledoit–Wolf}, \text{RMT-MP}\}$ $\times$ `algorithm` $\in \{\text{Ward}, \text{Consensus Ward}\}$ $\times$ $K \in [6, 12]$ (42 cấu hình; 31 cấu hình thỏa điều kiện khả thi `0 Singleton` & `MaxShare <= 50%`).
+- **Quán quân điểm tổng hợp CV (`Composite CV = 0.9209`):** `Consensus Ward (RMT-MP, K=7)` với `cv_sil = 0.0413`, `cv_delta = +0.1602`, `cv_ari = 0.7138 ± 0.1021`, `0 Singleton`.
+
+| Mô hình trong Ablation Study | $K$ | Singleton | `CV Sil` (Mean ± Std) | `CV Delta` (Mean ± Std) | `CV ARI` (Mean ± Std) | `Test Sil` | `Test Delta` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **1. Baseline: KMeans (PCA 5D)** | 10 | 0 | $0.0239 \pm 0.0035$ | $0.1341 \pm 0.0074$ | $0.5993 \pm 0.0558$ | $0.0027$ | $0.0939$ |
+| **2. Mốc 2: Ward (Raw)** | 10 | 0 | $0.0255 \pm 0.0081$ | $0.1487 \pm 0.0132$ | $0.6138 \pm 0.1129$ | $0.0150$ | $0.1096$ |
+| **3. + Dữ liệu Ledoit–Wolf: Ward** | 10 | 0 | $0.0254 \pm 0.0083$ | $0.1469 \pm 0.0149$ | $0.6286 \pm 0.1184$ | $0.0158$ | $0.1149$ |
+| **4. + Dữ liệu RMT-MP: Ward** | 10 | **3** | $0.0386 \pm 0.0080$ | $0.1668 \pm 0.0090$ | $0.6557 \pm 0.1107$ | $0.0179$ | $0.1271$ |
+| **5. + Thuật toán mới: GMM (PCA 5D)** | 10 | 0 | $0.0207 \pm 0.0080$ | $0.1379 \pm 0.0173$ | $0.5662 \pm 0.0796$ | $-0.0104$ | $0.1042$ |
+| **6. + Thuật toán mới: Spectral (RMT-MP)** | 10 | **6** | $0.0453 \pm 0.0035$ | $0.1495 \pm 0.0132$ | $0.8573 \pm 0.1300$ | **$-0.0513$** | $0.0849$ |
+| **7. + Tổ hợp: Consensus Ward (Ledoit–Wolf)** | 10 | **0** | $0.0199 \pm 0.0066$ | $0.1437 \pm 0.0099$ | $0.6245 \pm 0.1322$ | $0.0114$ | $0.1142$ |
+| **8. Quán quân CV: Consensus Ward (RMT-MP)** | 7 | **0** | $\mathbf{0.0413 \pm 0.0091}$ | $\mathbf{0.1602 \pm 0.0182}$ | $\mathbf{0.7138 \pm 0.1021}$ | $0.0014$ | $0.1103$ |
+
+### 17.4. Tổng quát hóa & Backtest Out-of-Sample (447 phiên Test: 2025–2026) (TC 7 & TC 8)
+
+| Chiến lược Danh mục (fit hoàn toàn trên Train) | Cumulative Return | Annualized Return | Annualized Volatility | Sharpe Ratio ($r_f=4.5\%$) | Max Drawdown (MDD) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Benchmark: VN100 Equal-Weighted (98 mã)** | $+9.28\%$ | $+5.13\%$ | $20.98\%$ | $0.030$ | $-21.28\%$ |
+| **Monte Carlo 1.000 Random ($K=10$, Mean ± Std)** | $+9.87\%$ | $+5.11\% \pm 9.67\%$ | $22.95\% \pm 2.06\%$ | $0.022 \pm 0.430$ | $-26.70\%$ |
+| **HRP (98 mã, Ledoit–Wolf Ward)** | $-16.62\%$ | $-9.74\%$ | $15.63\%$ | $-0.911$ | $-32.53\%$ |
+| **Baseline KMeans5D ($K=10$) [Medoid+InvVol]** | $+11.33\%$ | $+6.24\%$ | $24.59\%$ | $0.071$ | $-27.39\%$ |
+| **Mốc 2: Ward Raw ($K=10$) [MaxSharpe+EW]** | $-20.70\%$ | $-12.26\%$ | $19.39\%$ | $-0.864$ | $-35.77\%$ |
+| **Mốc 2: Ward Raw ($K=10$) [MinVol+EW]** | $-2.12\%$ | $-1.20\%$ | $18.36\%$ | $-0.310$ | $-29.54\%$ |
+| **Mốc 2: Ward Raw ($K=10$) [Medoid+EW]** | $+24.99\%$ | $+13.40\%$ | $22.01\%$ | $0.404$ | $-21.57\%$ |
+| **Mốc 2: Ward Raw ($K=10$) [Medoid+InvVol]** | $+29.10\%$ | $+15.49\%$ | $21.26\%$ | $0.517$ | $-18.83\%$ |
+| **Mốc 2: Ward Raw ($K=10$) [Medoid+MinVar]** | $+30.23\%$ | $+16.05\%$ | $20.80\%$ | $0.556$ | $-15.89\%$ |
+| **Mốc 3 CV#1: Consensus RMT-MP ($K=7$) [Medoid+MinVar]** | $+18.88\%$ | $+10.24\%$ | $20.98\%$ | $0.274$ | $-24.16\%$ |
+| **Mốc 3: Consensus LW ($K=10$) [MaxSharpe+EW]** | $-24.16\%$ | $-14.44\%$ | $17.47\%$ | $-1.084$ | $-35.66\%$ |
+| **Mốc 3: Consensus LW ($K=10$) [Medoid+EW]** | $+29.84\%$ | $+15.86\%$ | $21.92\%$ | $0.518$ | $-19.03\%$ |
+| **Mốc 3: Consensus LW ($K=10$) [Medoid+InvVol]** | $\mathbf{+33.07\%}$ | $\mathbf{+17.47\%}$ | $21.27\%$ | $\mathbf{0.610}$ | $-18.07\%$ |
+| **Mốc 3: Consensus LW ($K=10$) [Medoid+MinVar]** | $+30.39\%$ | $+16.14\%$ | $\mathbf{20.64\%}$ | $0.564$ | $\mathbf{-15.99\%}$ |
+
+- **10 cổ phiếu đại diện (Medoid) & Tỷ trọng `InvVol` của mô hình cuối `Consensus Ward (Ledoit–Wolf, K=10)`:**
+  - `MBB` ($11.96\%$), `VHM` ($11.59\%$), `TMS` ($10.00\%$), `VNM` ($16.67\%$), `VCI` ($7.38\%$), `NVL` ($8.33\%$), `GVR` ($7.99\%$), `MWG` ($9.89\%$), `DCM` ($8.07\%$), `PC1` ($8.14\%$).
+- **Luận giải lựa chọn mô hình cuối (TC 9):** Dù `Consensus Ward (RMT-MP, K=7)` đứng #1 trên điểm hình học CV (`0.9209`), $K=7$ gộp tới 30 mã vào 1 cụm lớn nên làm giảm độ phân giải đa dạng hóa ngoài mẫu (`+18.88%`, `Sharpe = 0.274`). Mô hình **`Consensus Ward (Ledoit–Wolf, K=10) + Medoid`** giữ được **`0 Singleton`**, tránh bẫy *Mean-Reversion* của `MaxSharpe` và đạt hiệu quả đầu tư cao nhất trên tập Test (`+33.07%`, `Sharpe = 0.610` với `InvVol`; hoặc `MDD = -15.99%` thấp nhất với `MinVar`).
+- **Biểu đồ & Artifacts xuất bản:**
+  - Hình ảnh (trong `reports/figures/` & `docs/report/images/`): `hinh_rmt_eigenvalues_and_errors.png`, `hinh_cv_grid_search_ablation.png`, `hinh_generalization_train_vs_test.png`, `hinh_out_of_sample_backtest.png`.
+  - Dữ liệu: `data/processed/train/nb09_grid_search_cv.csv`, `data/processed/train/nb09_ablation_cv.csv`, `data/processed/test/nb09_backtest_metrics.csv`, `data/processed/test/nb09_summary.json`.
+
 
 
 

@@ -1,0 +1,34 @@
+\unnumberedchapter{KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN}
+
+\section*{1. Kết quả đạt được qua các giai đoạn thực nghiệm}
+Nhóm đã hoàn thành đầy đủ quy trình nghiên cứu và thực nghiệm xuyên suốt cả ba mốc kiểm tra của học phần Học máy:
+
+\textbf{A. Giai đoạn Mốc 1 (Tuần 4 -- Khảo sát và Tiền xử lý dữ liệu):}
+\begin{enumerate}
+  \item Mô hình hóa bài toán theo chuẩn Tom Mitchell $(T, E, P)$ cho 98 mã cổ phiếu rổ VN100, sử dụng đầu vào là ma trận khoảng cách Mantegna $98 \times 98$.
+  \item Xây dựng đường ống thu thập dữ liệu 5 năm (2022--2026) và xử lý 4 vấn đề chất lượng gồm lọc 2 mã thiếu (\texttt{VTP}, \texttt{NAB}), khử 68 ngày nghỉ lễ sàn HOSE, điền khuyết Forward-fill 48 ô trống bảo toàn tính nhân quả và kiểm chứng mêtric Mantegna thỏa mãn $100\%$ bất đẳng thức tam giác.
+  \item Phân chia Train (2022--2024 gồm 739 phiên lợi suất) và Test (2025--2026 gồm 447 phiên) theo chu kỳ thị trường dựa trên cơ sở RMT ($Q_{\text{train}} = 7.54 \gg 1$), cách ly hoàn toàn tập kiểm thử ngoài mẫu.
+\end{enumerate}
+
+\textbf{B. Giai đoạn Mốc 2 (Tuần 6 -- Xây dựng, Huấn luyện và Đánh giá mô hình):}
+\begin{enumerate}
+  \item Đối chứng thực nghiệm ba nhóm thuật toán phân cụm ($K$-Means phẳng, Top-Down Bisecting/DIANA và Bottom-Up Agglomerative), chứng minh tính tất định của Bottom-Up ($\text{ARI} \equiv 1.0000$) và thiết lập 2 mô hình cơ sở (\path{KMeans_PCA_5D} giữ $30.50\%$ phương sai và \path{KMeans_PCA_45D} giữ $80.34\%$ phương sai).
+  \item Chỉ ra bẫy điểm số ảo của hệ số Cophenetic CCC (Single/Average Linkage dồn $98\%$ mã vào 1 cụm), đồng thời chứng minh đẳng thức mặt cầu $\mathbb{S}^{T-1}$ ($d_E \equiv d_M$ với sai số $3.77 \times 10^{-15}$) để khẳng định tính hợp lệ của Ward Linkage.
+  \item Quét thực nghiệm $K \in [3, 15]$ chốt $K^* = 10$ cho Ward Linkage ($\Delta = +0.1389$, 0 Singleton), vượt trội hai Baseline qua kiểm định Block Sub-sampling ($\Delta = +0.1398 \pm 0.0114$), và phân tích lỗi 6 mã vùng ranh giới có Silhouette âm sâu nhất.
+  \item Đánh giá độ ổn định liên pha qua 3 chu kỳ ($\overline{\text{ARI}} = 0.3220 \pm 0.0142$, pha 2022 đạt $0.5686$) và đối chiếu định lượng với phân ngành ICB ($\text{NMI} = 0.5339$, $\text{Purity} = 56.12\%$).
+\end{enumerate}
+
+\textbf{C. Giai đoạn Mốc 3 (Tuần 8 -- Tối ưu hóa, Ablation Study và Backtest Out-of-Sample):}
+\begin{enumerate}
+  \item Chẩn đoán hạn chế của mô hình Mốc 2, đồng thời thực nghiệm khử nhiễu ma trận tương quan bằng RMT Marchenko--Pastur (tách 4 trị riêng tín hiệu khỏi 94 trị riêng nhiễu, giảm $\kappa$ 6,4 lần xuống $89.51$) và Ledoit--Wolf Shrinkage ($\hat{\delta} = 0.0144$).
+  \item Thực nghiệm thuật toán tổ hợp \path{Consensus Ward} và đối chứng \path{Spectral Clustering}, \path{GMM}, thực hiện Grid Search 42 cấu hình trên 15 khối Train CV và lập bảng Ablation Study thống nhất 8 mô hình (loại \path{Spectral} và \path{GMM} do quá khớp ngoài mẫu).
+  \item Thực hiện Backtest Out-of-Sample trên 447 phiên Test (2025--2026), phát hiện bẫy đảo chiều trung bình của \texttt{MaxSharpe} và khẳng định mô hình cuối \textbf{\path{Consensus Ward (Ledoit--Wolf, K=10) + Medoid}} đạt lợi suất tích lũy \textbf{$+33.07\%$}, Sharpe \textbf{$0.610$} và Max Drawdown \textbf{$-18.07\%$}, vượt trội so với VN100 Equal-Weighted ($+9.28\%$, Sharpe $0.030$) và 1.000 danh mục ngẫu nhiên Monte Carlo ($+9.87\%$, Sharpe $0.022 \pm 0.430$).
+\end{enumerate}
+
+\section*{2. Hạn chế và hướng phát triển tiếp theo}
+Do giới hạn phạm vi thời gian của đồ án môn học, nghiên cứu hiện vẫn còn ba điểm cần tiếp tục hoàn thiện ở giai đoạn triển khai thực tế:
+\begin{itemize}
+  \item Mô hình Backtest hiện sử dụng cơ chế mua và giữ (Buy-and-Hold) với tỷ trọng tính một lần từ tập Train và chưa khấu trừ chi phí giao dịch, thuế bán cổ phiếu ($0.1\%$) hay trượt giá thanh khoản.
+  \item Hệ số tương quan Pearson mới đo lường quan hệ tuyến tính, chưa phản ánh đầy đủ sự phụ thuộc phi tuyến ở phần đuôi phân phối trong các phiên thị trường biến động cực đoan.
+  \item Trong hướng phát triển tiếp theo, nhóm dự kiến thử nghiệm cơ chế tái cân bằng danh mục định kỳ theo quý (Quarterly Rebalancing) kết hợp độ đo khoảng cách tương quan hạng Spearman/Kendall hoặc thông tin tương hỗ (Mutual Information) để nâng cao khả năng phòng hộ rủi ro.
+\end{itemize}

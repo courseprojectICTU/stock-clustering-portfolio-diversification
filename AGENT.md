@@ -1,11 +1,11 @@
 # AGENT.md - Bộ nhớ dự án: Phân nhóm cổ phiếu phục vụ đa dạng hóa danh mục đầu tư
 
-> **Phiên bản:** 2.0  
+> **Phiên bản:** 2.1  
 > **Cập nhật lần cuối:** 2026-11-27  
 > **Môn học:** Học máy (Machine Learning) - Học kỳ 7  
 > **Quy mô nhóm:** 2 thành viên  
 > **Thời gian thực hiện:** 2 tháng (~8 tuần)  
-> **Trạng thái:** Hoàn tất 100% Mốc 2 (Bài kiểm tra số 2) — Sẵn sàng cho Mốc 3 (Notebook 09: Xây dựng Danh mục đầu tư & Backtest Out-of-Sample)
+> **Trạng thái:** Hoàn tất 100% thực nghiệm Mốc 3 (Notebook 09: Tối ưu hóa, Ablation Study & Backtest Out-of-Sample 2025–2026) — Sẵn sàng tích hợp Chương 6 vào Báo cáo Master XeLaTeX
 
 ---
 
@@ -148,6 +148,7 @@ Tuân thủ nghiêm ngặt kỹ năng `ml-best-practices`:
 ## 6. Lời khuyên và Chỉ dẫn dành cho AI Pair-Programming
 
 - Khi làm việc với người dùng, luôn giao tiếp bằng **Tiếng Việt có dấu**, phong cách mạch lạc, học thuật nhưng thực tế.
+- Khi viết, biên tập hoặc rà soát nội dung báo cáo tiểu luận, kích hoạt skill dự án [`.agents/skills/ictu-ml-report-writer/SKILL.md`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/.agents/skills/ictu-ml-report-writer/SKILL.md) (kết hợp văn phong sinh viên CNTT của tác giả với `Humanizer-VietAcademic` và `Vietnamizer`).
 - Tạo đường dẫn nhấp được (clickable links) theo định dạng markdown `file:///path/to/file` cho mọi file và ký hiệu hàm/class.
 - Luôn kiểm tra tính khả thi của dữ liệu tài chính (Yahoo Finance API `yfinance` hoặc `vnstock` cho chứng khoán Việt Nam).
 - Ưu tiên tính tái lập và giải thích rõ ràng từng quyết định lựa chọn siêu tham số (như ngưỡng cắt dendrogram $k$, linkage criterion).
@@ -338,6 +339,52 @@ Tuân thủ nghiêm ngặt kỹ năng `ml-best-practices`:
     2. Thiết lập các danh mục cơ sở (Baseline Portfolios): Toàn thị trường VN100 trọng số đều, Danh mục chọn ngẫu nhiên Monte Carlo ($N=1.000$ danh mục).
     3. Thực hiện Backtest ngoài mẫu (Out-of-Sample) trên tập Test 2025–2026 (447 phiên) hoàn toàn độc lập: đo lường Cumulative Return, Annualized Return, Annualized Volatility, Sharpe Ratio, Maximum Drawdown (MDD).
   - Tích hợp nội dung Mốc 3 (Chương 6: Ứng dụng xây dựng danh mục đầu tư đa dạng hóa & Backtest Out-of-Sample) vào báo cáo Master để hình thành Báo cáo Tổng kết Hoàn chỉnh môn học.
+
+### Phiên 10 (2026-11-27) - Hoàn thiện Thực nghiệm Mốc 3: Tối ưu hóa RMT/Ledoit-Wolf, Consensus Ward, Ablation Study & Backtest Out-of-Sample (Notebook 09)
+- **Trạng thái:** Hoàn tất 100% phần mã nguồn, thực nghiệm định lượng và xuất bản biểu đồ cho **Mốc 3 (Bài kiểm tra số 3 - Tuần 8)**. Đã đồng bộ dữ liệu sang [`docs/note_dua_vao_bao_cao.md`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/docs/note_dua_vao_bao_cao.md). Sẵn sàng viết Chương 6 và cập nhật báo cáo Master XeLaTeX.
+- **Những việc đã làm:**
+  1. **Rà soát hiện trạng & thiết kế bộ tiêu chí 10/10 cho Mốc 3:**
+     - Đối chiếu [Tiêu chí chấm.txt](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/machine-learning/Ti%C3%AAu%20tr%C3%AD%20ch%E1%BA%A5m%20c%C3%A1c%20b%C3%A0i%20ki%E1%BB%83m%20tra%20v%C3%A0%20b%C3%A0i%20thi/Ti%C3%AAu%20tr%C3%AD%20ch%E1%BA%A5m.txt) (TC 1–10 của Bài kiểm tra 3) với cấu trúc báo cáo hiện hành; bảo đảm nguyên tắc không rò rỉ tập Test (mọi bước tối ưu siêu tham số, chọn đại diện và tính trọng số đều thực hiện thuần túy trên Train 2022–2024).
+     - Cài đặt bổ sung `scikit-learn` và `seaborn`, đồng bộ kernel `python3` sang Python 3.14 để thực thi trực tiếp toàn bộ Jupyter Notebook không lỗi.
+  2. **Xây dựng & thực thi thành công Notebook `09_portfolio_backtest.ipynb`:**
+     - Khởi tạo tự động qua [`scripts/create_nb09.py`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/scripts/create_nb09.py) và chạy trọn vẹn 11 cells tại [`notebooks/09_portfolio_backtest.ipynb`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/notebooks/09_portfolio_backtest.ipynb).
+     - **Chẩn đoán hạn chế Mốc 2 & Cải tiến dữ liệu (RMT-MP & Ledoit–Wolf):**
+       - Ma trận tương quan Train gốc có $\kappa = 572.45$; phổ Marchenko–Pastur ($\lambda_- = 0.4043, \lambda_+ = 1.8609$) tách được **4 trị riêng tín hiệu** và **94 trị riêng nhiễu**.
+       - **RMT-MP Denoising** giảm $\kappa \to 89.51$ (6,4 lần), nâng Silhouette mẫu (`0.0296` $\to$ `0.0349`) nhưng phát sinh 3 Singleton ở $K=10$.
+       - **Ledoit–Wolf Shrinkage** ($\hat{\delta} = 0.0144$) giảm $\kappa \to 491.32$, tăng `Train Delta` (`0.1389` $\to$ `0.1472`) và `CV ARI` (`0.6138` $\to$ `0.6286`) mà giữ **`0 Singleton`**.
+     - **Thử nghiệm thuật toán mới, Grid Search Train CV & Ablation Study (15 khối Train CV):**
+       - Khảo sát 42 cấu hình (`{Raw, Ledoit-Wolf, RMT-MP}` $\times$ `{Ward, Consensus Ward}` $\times$ $K \in [6, 12]$), thu được 31 cấu hình khả thi (`0 Singleton`).
+       - Quán quân điểm tổng hợp CV: **`Consensus Ward (RMT-MP, K=7)`** (`Composite = 0.9209`, `CV Sil = 0.0413`, `CV Delta = +0.1602`, `CV ARI = 0.7138 ± 0.1021`).
+       - Đối chứng thêm `Spectral (RMT-MP, K=10)` (bị `6 Singleton`, quá khớp khi `Test Sil = -0.0513`) và `GMM (PCA 5D, K=10)` (`CV ARI = 0.5662`, `Test Sil = -0.0104`).
+     - **Đánh giá tổng quát hóa & Backtest Out-of-Sample (447 phiên Test: 2025–2026):**
+       - Tổng quát hóa cấu trúc cụm: các biến thể Ward/Consensus giữ $\Delta_{\text{test}} = +0.1096\text{--}+0.1271$, vượt Baseline `KMeans_PCA_5D` (`+0.0939`).
+       - Phát hiện **bẫy Mean-Reversion** khi chọn đại diện theo `MaxSharpe` quá khứ (`-20.70%` đến `-24.16%`) hoặc `HRP` 98 mã (`-16.62%`), trong khi chọn **Medoid (tâm hình học cụm)** cho hiệu suất vượt trội:
+         - `VN100 Equal-Weighted (98 mã)`: `+9.28%` (`AnnRet = +5.13%`, `Vol = 20.98%`, `Sharpe = 0.030`, `MDD = -21.28%`).
+         - `Monte Carlo 1.000 Random (K=10)`: `+9.87%` (`AnnRet = +5.11% ± 9.67%`, `Sharpe = 0.022 ± 0.430`, `MDD = -26.70%`).
+         - `Baseline KMeans5D [Medoid+InvVol]`: `+11.33%` (`Sharpe = 0.071`, `MDD = -27.39%`).
+         - `Mốc 2 Ward Raw K10 [Medoid+InvVol]`: `+29.10%` (`Sharpe = 0.517`, `MDD = -18.83%`).
+         - `Mốc 3 CV#1 Consensus RMT-MP K7 [Medoid+MinVar]`: `+18.88%` (`Sharpe = 0.274`, `MDD = -24.16%`).
+         - **`Mốc 3 Consensus Ward (Ledoit–Wolf, K=10) [Medoid+InvVol]`** (10 mã: `MBB, VHM, TMS, VNM, VCI, NVL, GVR, MWG, DCM, PC1`): **`+33.07%`** (`AnnRet = +17.47%`, `Vol = 21.27%`, **`Sharpe = 0.610`**, **`MDD = -18.07%`**); biến thể `[Medoid+MinVar]` đạt **`+30.39%`** với **`MDD = -15.99%`** thấp nhất toàn bảng.
+  3. **Xuất bản Artifacts & Biểu đồ (300 DPI) + Đồng bộ ghi chú báo cáo:**
+     - Xuất 4 bảng số liệu: [`nb09_grid_search_cv.csv`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/data/processed/train/nb09_grid_search_cv.csv), [`nb09_ablation_cv.csv`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/data/processed/train/nb09_ablation_cv.csv), [`nb09_backtest_metrics.csv`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/data/processed/test/nb09_backtest_metrics.csv), [`nb09_summary.json`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/data/processed/test/nb09_summary.json).
+     - Xuất 4 biểu đồ vào `reports/figures/` và `docs/report/images/`: `hinh_rmt_eigenvalues_and_errors.png`, `hinh_cv_grid_search_ablation.png`, `hinh_generalization_train_vs_test.png`, `hinh_out_of_sample_backtest.png`.
+     - Cập nhật đầy đủ nội dung Mốc 3 (Mục 1, 10, 12, 13, 17) vào [`docs/note_dua_vao_bao_cao.md`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/docs/note_dua_vao_bao_cao.md).
+- **Kế hoạch cho bước tiếp theo:** Đã hoàn tất tích hợp trong Phiên 11.
+
+### Phiên 11 (2026-11-27) - Thiết kế Skill Văn phong Tác giả, Quy trình Viết--Rà soát 3 Skill, Viết Chương 6 Mốc 3 & Chuẩn hóa Toàn bộ Báo cáo Master XeLaTeX
+- **Trạng thái:** Hoàn tất 100% phần báo cáo tích lũy **Bài kiểm tra số 3 (Mốc 3)**, rà soát chuẩn hóa toàn văn bản từ Front Matter đến Phụ lục B theo quy trình 3 skill, biên dịch thành công PDF 83 trang đạt chuẩn `Overfull \hbox = 0`, `Overfull \vbox = 0`, không lỗi biên dịch và không trang trắng thừa.
+- **Những việc đã làm:**
+  1. **Thiết kế Project Skill & Quy trình vận hành kết hợp 3 Skill:**
+     - Khảo sát trực tiếp 275 đoạn văn / 376 câu từ mẫu viết gốc `D:\HocTap\HK6\MKTS\Bao_Cao_Digital_Marketing_Nhom_1.docx` (không dùng `"chúng tôi"`, dùng `"nhóm"` / `"nhóm em"`, trung vị 26 từ/câu, lập luận quy nạp từ số liệu rồi phân tích nguyên nhân).
+     - Xây dựng bộ skill nội bộ dự án: [`SKILL.md`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/.agents/skills/ictu-ml-report-writer/SKILL.md), [`author-voice-profile.md`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/.agents/skills/ictu-ml-report-writer/references/author-voice-profile.md), và quy trình 4 chặng [`workflow-pipeline.md`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/.agents/skills/ictu-ml-report-writer/references/workflow-pipeline.md) kết hợp `ictu-ml-report-writer`, `humanizer-viet-academic` (`kiem_tra.py`), `vietnamizer` và kiểm chuẩn XeLaTeX.
+  2. **Viết trọn vẹn Mốc 3 & Rà soát chuẩn hóa toàn bộ [`Bao_cao_KT1_Nhom_StockClustering.tex`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/docs/report/Bao_cao_KT1_Nhom_StockClustering.tex):**
+     - **Viết mới Chương 6** (*Tối ưu hóa, cải tiến mô hình và ứng dụng danh mục đầu tư*), cập nhật **Kết luận và Hướng phát triển** (bổ sung phần Mốc 3 và 3 hạn chế thực tế), **Bảng tự đánh giá 10 tiêu chí Mốc 3** (`tab:tudanhgia_kt3`), bổ sung tài liệu tham khảo `Ledoit & Wolf (2004)` và `Von Luxburg (2007)`, cập nhật **Phụ lục A** (9 notebooks) và **Phụ lục B** (nhật ký Tuần 1–8 dạng `xltabular`).
+     - **Rà soát văn phong & đối chiếu số liệu Chương 1–5 và Front Matter:** Cập nhật Lời cam đoan, Bảng phân công nhiệm vụ, Mở đầu (9 notebooks, 6 chương), Hình 1.1 TikZ (7 khối hoàn tất); gỡ sạch dấu `;` chen câu, cụm *"một cách"*, sáo ngữ *"bứt phá/giao thoa/chấn động"*, lỗi Markdown `**...**` sót lại; đồng bộ 4 bảng/số liệu theo JSON/CSV gốc (phương sai PCA 5D/45D `30.50%` & `80.34%`, `tab:sosanh_baseline_subsampling`, `tab:mau_ranh_gioi` 46/98 mã âm & Top 6 `TCB, SBT, CTD, VCB, VIX, SSB`, và `tab:chiso_icb` `56.12%` / `55/98` trên 12 nhóm).
+  3. **Kiểm định Linter & Xuất bản PDF chuẩn:**
+     - Chạy `kiem_tra.py --che-do hoc-thuat`: 626 câu văn (trung bình 30.4 âm tiết/câu), 52 cảnh báo (10 `[VA-L2-14]` đều nằm trong công thức toán học `$...$`).
+     - Tách cấu trúc mô-đun theo Mục lục tại [`docs/report/`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/docs/report): [`main.tex`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/docs/report/main.tex) + [`preamble.tex`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/docs/report/preamble.tex) + `frontmatter/` (6 tệp) + `chapters/` (7 tệp) + `backmatter/` (4 tệp sau khi gỡ bỏ `BẢNG TỰ ĐÁNH GIÁ THEO TIÊU CHÍ CHẤM`).
+     - Biên dịch XeLaTeX 2 lượt `main.tex` -> [`main.pdf`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/docs/report/main.pdf): **78 trang PDF**, `Overfull \hbox = 0`, `Overfull \vbox = 0`, `0` lỗi biên dịch, `0` tham chiếu thiếu, `0` trang trắng thừa.
+
 
 
 

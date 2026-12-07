@@ -1,0 +1,120 @@
+\chapter{Tiền xử lý dữ liệu và chuẩn bị cho mô hình}
+\label{chap:tienxuly}
+
+\section{Phát hiện và định lượng các vấn đề chất lượng dữ liệu}
+Bộ dữ liệu thô ban đầu gồm 100 tệp CSV tải về từ API, trải dài trên 1.255 mốc thời gian theo lịch dương từ ngày 01/01/2022 đến ngày 23/10/2026. Nhóm tiến hành quy trình rà soát, kiểm toán chất lượng dữ liệu tự động tại sổ tay \texttt{02\_data\_preprocessing.ipynb} và định lượng cụ thể 4 vấn đề chất lượng chính được tóm tắt trong Bảng~\ref{tab:chatluong}.
+
+\begin{table}[H]
+  \centering
+  \caption{Bảng định lượng các vấn đề chất lượng dữ liệu phát hiện trong tập dữ liệu thô}
+  \label{tab:chatluong}
+  \begin{tabularx}{\textwidth}{|>{\centering\arraybackslash}p{1cm}|p{3.2cm}|>{\centering\arraybackslash}p{2.6cm}|X|}
+    \hline
+    \rowcolor{black!8}\textbf{STT} & \textbf{Vấn đề chất lượng} & \textbf{Số lượng định lượng} & \textbf{Mô tả chi tiết và rủi ro kỹ thuật} \\ \hline
+    1 & Cổ phiếu thiếu lịch sử giao dịch lớn & 2 mã\newline (VTP, NAB) & Mã \textbf{VTP} chỉ có 535 phiên ($42.6\%$), thiếu 539 phiên, còn mã \textbf{NAB} chỉ có 1.100 phiên ($87.6\%$), thiếu 538 phiên do mới niêm yết lên sàn HOSE đầu năm 2024. \\ \hline
+    2 & Ngày nghỉ lễ/Tết theo quy định sàn HOSE & 68 ngày lịch & Toàn bộ sàn đóng cửa nghỉ lễ (Tết Nguyên Đán, 30/4--1/5, 2/9, Giỗ tổ Hùng Vương), khối lượng giao dịch toàn sàn bằng 0, giá trị giá hiển thị là các ô trống giả tạo. \\ \hline
+    3 & Ô giá trị khuyết rải rác trong phiên & 48 ô trống & Xuất hiện tại 3 mã: \textbf{CTR} (27 ô), \textbf{EVF} (11 ô), \textbf{HHV} (10 ô) do mới chào sàn đầu năm 2022 hoặc tạm dừng giao dịch kỹ thuật ngắn ngày. \\ \hline
+    4 & Nguy cơ nhìn trước tương lai (Look-ahead bias) & Tiềm ẩn trên toàn bộ chuỗi & Theo Marcos López de Prado \cite{lopezdeprado2018}, nếu dùng phép nội suy tuyến tính (Linear Interpolation) hoặc điền trung bình, mô hình sẽ sử dụng giá đóng cửa của tương lai để lấp vào quá khứ, gây sai lệch nghiêm trọng tính nhân quả của chuỗi thời gian. \\ \hline
+  \end{tabularx}
+\end{table}
+
+\section{Phương pháp và lý do xử lý chất lượng dữ liệu}
+Để giải quyết dứt điểm các vấn đề trên mà không làm sai lệch đặc tính chuỗi thời gian, nhóm thiết lập các nguyên tắc tiền xử lý cụ thể:
+\begin{enumerate}
+  \item \textit{Loại bỏ triệt để 2 mã cổ phiếu thiếu hụt niên yết:} 
+  Nhóm quy định ngưỡng chấp nhận tỷ lệ đủ dữ liệu tối thiểu là $\ge 90\%$. Hai mã \textbf{VTP} và \textbf{NAB} thiếu trên 40\% chiều dài chuỗi thời gian (mất hoàn toàn giai đoạn 2022--2023). Nếu cố tình giữ lại và dùng thuật toán điền khuyết, chuỗi giá giả lập sẽ làm biến dạng toàn bộ ma trận tương quan. Do đó, nhóm quyết định loại bỏ 2 mã này, giữ lại chính xác \textbf{98 cổ phiếu} có dữ liệu liên tục từ 98.5\% đến 100\%.
+  \item \textit{Lọc bỏ 68 ngày nghỉ lễ của sàn giao dịch:}
+  Nhóm nhận diện các ngày nghỉ lễ thông qua điều kiện: tổng khối lượng giao dịch của toàn bộ các mã trên sàn HOSE bằng 0 ($\sum_i \text{Volume}_{i, t} = 0$). Việc loại bỏ 68 ngày này đưa tập dữ liệu về đúng \textbf{1.187 phiên giao dịch thực tế}, loại bỏ các bước nhảy thời gian nhân tạo.
+  \item \textit{Xử lý giá trị khuyết bằng kỹ thuật Forward-fill (\textbf{ffill}):}
+  Đối với 48 ô trống rải rác còn lại ở 3 mã (\textbf{CTR}, \textbf{EVF}, \textbf{HHV}), nhóm áp dụng nguyên tắc:
+  \begin{equation}
+    P_{i, t} = P_{i, t-1} \quad \text{nếu } P_{i, t} \text{ bị khuyết}
+  \end{equation}
+  \textit{Lý do lựa chọn:} Trong tài chính, nếu một cổ phiếu không có giao dịch trong phiên, giá trị tài sản mà nhà đầu tư nắm giữ vẫn được định giá theo giá đóng cửa của phiên gần nhất liền trước. Phương pháp Forward-fill tuân thủ nghiêm ngặt tính nhân quả thời gian, chỉ sử dụng thông tin quá khứ và tuyệt đối không gây ra rủi ro nhìn trước tương lai (chống Look-ahead bias hoàn toàn).
+\end{enumerate}
+
+\section{So sánh đối chiếu dữ liệu trước và sau tiền xử lý}
+Hiệu quả của quy trình tiền xử lý được thể hiện rõ qua bảng so sánh định lượng các chỉ số trước và sau xử lý (Bảng~\ref{tab:sosanh_truocsau}).
+
+\begin{table}[H]
+  \centering
+  \caption{So sánh các chỉ số chất lượng dữ liệu trước và sau quy trình tiền xử lý}
+  \label{tab:sosanh_truocsau}
+  \begin{tabularx}{\textwidth}{|p{4.2cm}|>{\centering\arraybackslash}p{3.2cm}|>{\centering\arraybackslash}p{3.2cm}|X|}
+    \hline
+    \rowcolor{black!8}\textbf{Tiêu chí so sánh} & \textbf{Trước tiền xử lý} & \textbf{Sau tiền xử lý} & \textbf{Ý nghĩa cải thiện} \\ \hline
+    Số lượng cổ phiếu & 100 mã & 98 mã & Loại sạch các mã thiếu dữ liệu cấu trúc lớn \\ \hline
+    Số lượng mốc thời gian & 1.255 ngày lịch & 1.187 phiên thực tế & Loại bỏ hoàn toàn 68 ngày nghỉ lễ sàn đóng cửa \\ \hline
+    Kích thước ma trận giá & $1.255 \times 100 = 125.500$ & $1.187 \times 98 = 116.326$ & Ma trận gọn gàng, đồng bộ thời gian tuyệt đối \\ \hline
+    Tổng số ô khuyết (NaN) & 1.442 ô ($1.15\%$) & 0 ô ($0.0\%$) & Ma trận dữ liệu sạch 100\%, sẵn sàng cho mô hình \\ \hline
+    Số phiên lợi suất logarit & Chưa xác định & 1.186 phiên & Đảm bảo tính liên tục của sai phân bậc một \\ \hline
+    Rủi ro rò rỉ thông tin & Tiềm ẩn cao & Triệt tiêu $100\%$ & Bảo toàn nguyên tắc nhân quả thời gian \\ \hline
+  \end{tabularx}
+\end{table}
+
+\section{Chiến lược phân chia tập Train / Test theo chu kỳ thị trường}
+
+\subsection{So sánh phản biện các phương pháp phân chia dữ liệu}
+Bảng~\ref{tab:so_sanh_chia_tap} trình bày phân tích phản biện của nhóm đối với các phương án phân chia dữ liệu khác nhau trong bài toán phân cụm chuỗi thời gian tài chính.
+
+\begin{table}[H]
+  \centering
+  \caption{So sánh phản biện các phương pháp phân chia tập dữ liệu trong bài toán học máy tài chính}
+  \label{tab:so_sanh_chia_tap}
+  \begin{tabularx}{\textwidth}{|p{3.2cm}|p{3.2cm}|X|>{\centering\arraybackslash}p{2.2cm}|}
+    \hline
+    \rowcolor{black!8}\textbf{Phương pháp} & \textbf{Cách thức thực hiện} & \textbf{Nhược điểm \& Đánh giá kỹ thuật} & \textbf{Kết luận} \\ \hline
+    $K$-Fold ngẫu nhiên\newline (Random Shuffle) & Xáo trộn ngẫu nhiên các ngày giao dịch & \textbf{Vi phạm chuỗi thời gian:} Gây rò rỉ tương lai (Look-ahead bias), phá vỡ hoàn toàn cấu trúc tự tương quan và tính liên tục thị trường. & \textbf{Loại bỏ} \\ \hline
+    Chia tỷ lệ 80/20 cơ học theo thời gian & 80\% phiên đầu làm Train, 20\% sau làm Test & Lấy 80\% ($948$ phiên) khiến tập Train kéo dài đến tháng 08/2025, nên tập Test chỉ còn chưa đầy 10 tháng ($238$ phiên), không đủ một chu kỳ kinh doanh 4 quý để kiểm thử danh mục. & \textbf{Không chọn} \\ \hline
+    Cửa sổ trượt\newline (Rolling Window) & Trượt 6 tháng train, 1 tháng test & Phù hợp giao dịch tần suất cao, nhưng làm ma trận tương quan bị nhiễu loạn nặng ($T \approx 125 \ll N$), vi phạm tiêu chuẩn RMT, đồng thời chi phí đảo danh mục sẽ bào mòn lợi nhuận. & \textbf{Không chọn} \\ \hline
+    Phân chia theo chu kỳ\newline (Regime-based Split) & \textbf{Train 3 năm (2022--2024)\newline Test 1.8 năm (2025--2026)} & \textbf{Lựa chọn tối ưu:} Tập Train bao quát trọn vẹn cả 2 pha thị trường (Downtrend và Phục hồi), thỏa mãn tỷ số $Q = 7.54 \gg 1$, còn tập Test đủ dài ($447$ phiên) làm môi trường Out-of-Sample Backtesting độc lập. & \textbf{Lựa chọn chính thức} \\ \hline
+  \end{tabularx}
+\end{table}
+
+\subsection{Chi tiết phân chia và quy mô các tập dữ liệu}
+Chiến lược phân chia được minh họa trực quan trong Hình~\ref{fig:train_test_split}.
+
+\begin{figure}[H]
+  \centering
+  \IfFileExists{images/hinh_train_test_split.png}
+    {\includegraphics[width=0.95\textwidth]{hinh_train_test_split.png}}
+    {\khunghinh{14cm}{6cm}{Biểu đồ phân chia Train Test theo thời gian}}
+  \caption{Chiến lược phân chia dữ liệu Train (2022--2024) và Test (2025--2026) theo chu kỳ thị trường}
+  \label{fig:train_test_split}
+\end{figure}
+
+Thông số kỹ thuật chi tiết của hai tập dữ liệu được xác lập như sau:
+\begin{itemize}
+  \item \textbf{Tập Huấn luyện In-Sample (Train Set):}
+  \begin{itemize}
+    \item \textit{Phạm vi thời gian:} Từ ngày 04/01/2022 đến ngày 31/12/2024 (tròn 3 năm tài chính).
+    \item \textit{Quy mô dữ liệu:} Gồm $740$ phiên giá đóng cửa và $739$ phiên lợi suất logarit của $98$ cổ phiếu (chiếm \textbf{62.31\%} tổng số phiên).
+    \item \textit{Đặc tính chu kỳ:} Bao hàm cả pha suy giảm sâu 2022 và pha hồi phục tái tích lũy 2023--2024. Điều này giúp mô hình học được mối quan hệ tương quan đồng biến động của các cổ phiếu trong cả hai trạng thái thị trường hoảng loạn và lạc quan.
+    \item \textit{Tỷ số RMT:} $Q_{\text{train}} = 739 / 98 \approx 7.54 \gg 1$, đảm bảo thỏa mãn cơ sở lý thuyết Ma trận ngẫu nhiên (RMT) của Laloux và cộng sự \cite{laloux1999} để triệt tiêu hoàn toàn nhiễu Marchenko-Pastur.
+  \end{itemize}
+  \item \textbf{Tập Kiểm thử Ngoài mẫu (Out-of-Sample Test Set):}
+  \begin{itemize}
+    \item \textit{Phạm vi thời gian:} Từ ngày 02/01/2025 đến ngày 23/10/2026 (gần 1.8 năm).
+    \item \textit{Quy mô dữ liệu:} Gồm $447$ phiên giao dịch của $98$ cổ phiếu (chiếm \textbf{37.69\%} tổng số phiên).
+    \item \textit{Đặc tính chu kỳ:} Đại diện cho một pha thị trường hoàn toàn mới (đi ngang tích lũy, phân hóa dòng tiền mạnh mẽ theo kết quả kinh doanh từng doanh nghiệp).
+    \item \textit{Mục đích sử dụng:} Đóng vai trò môi trường kiểm định ngoài mẫu khách quan (Out-of-Sample Backtesting), kiểm tra tính bền vững của các cụm cổ phiếu (thông qua chỉ số ARI) và đo lường tỷ suất sinh lời thực tế của danh mục đầu tư đa dạng hóa.
+  \end{itemize}
+\end{itemize}
+
+\section{Nguyên tắc ngăn chặn rò rỉ dữ liệu (Information Leakage)}
+Nhóm thiết lập kỷ luật nghiêm ngặt trong tổ chức mã nguồn và xuất bản dữ liệu:
+\begin{itemize}
+  \item Ma trận tương quan Pearson ($98 \times 98$) và ma trận khoảng cách Mantegna ($98 \times 98$) phục vụ huấn luyện mô hình phân cụm ở Bài kiểm tra 2 được \textbf{tính toán độc lập 100\% trên tập Train} ($739$ phiên) và xuất bản riêng biệt vào thư mục \texttt{data/processed/train/}:
+  \begin{itemize}
+    \item \texttt{data/processed/train/train\_adj\_close.csv} ($740 \times 98$)
+    \item \texttt{data/processed/train/train\_log\_returns.csv} ($739 \times 98$)
+    \item \texttt{data/processed/train/train\_correlation\_matrix.csv} ($98 \times 98$)
+    \item \texttt{data/processed/train/train\_mantegna\_distance\_matrix.csv} ($98 \times 98$)
+  \end{itemize}
+  \item Dữ liệu tập Test được lưu trữ hoàn toàn cách ly tại thư mục \texttt{data/processed/test/}:
+  \begin{itemize}
+    \item \texttt{data/processed/test/test\_adj\_close.csv} ($447 \times 98$)
+    \item \texttt{data/processed/test/test\_log\_returns.csv} ($447 \times 98$)
+  \end{itemize}
+  \item Tuyệt đối không thực hiện bất kỳ phép chuẩn hóa, tính tương quan hay fit mô hình nào trên toàn bộ dữ liệu trước khi chia tách theo đúng nguyên tắc kiểm định ngoài mẫu tài chính \cite{lopezdeprado2018}. Điều này loại bỏ hoàn toàn nguy cơ rò rỉ dữ liệu (Information Leakage), đảm bảo kết quả đánh giá mô hình phân cụm đạt tính trung thực và độ tin cậy khoa học cao nhất.
+\end{itemize}

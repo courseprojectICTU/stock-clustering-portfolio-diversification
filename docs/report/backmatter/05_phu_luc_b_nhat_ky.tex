@@ -1,0 +1,39 @@
+\chapter{Nhật ký đóng góp của các thành viên trong nhóm}
+\label{pl:nhatky}
+
+\begingroup
+\footnotesize
+\setstretch{1.05}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{xltabular}{\textwidth}{|>{\centering\arraybackslash}p{1.2cm}|>{\centering\arraybackslash}p{2.2cm}|p{3.2cm}|X|}
+  \caption{Nhật ký công việc và đóng góp của các thành viên từ Tuần 1 đến Tuần 8} \label{tab:nhatky} \\
+  \hline
+  \rowcolor{black!8}\textbf{Tuần} & \textbf{Thời gian} & \textbf{Thành viên} & \textbf{Nội dung công việc và đóng góp} \\ \hline
+  \endfirsthead
+
+  \multicolumn{4}{l}{\textit{(Tiếp theo Bảng \ref{tab:nhatky})}} \\[4pt] \hline
+  \rowcolor{black!8}\textbf{Tuần} & \textbf{Thời gian} & \textbf{Thành viên} & \textbf{Nội dung công việc và đóng góp} \\ \hline
+  \endhead
+
+  \hline
+  \endfoot
+
+  \hline
+  \endlastfoot
+
+    Tuần 1 & 05/10--11/10 & \svAten \newline \svBten & Tìm hiểu đề tài, họp nhóm thống nhất định hướng phân cụm danh mục đầu tư và phát biểu bài toán theo chuẩn Mitchell $(T, E, P)$. \\ \hline
+    Tuần 2 & 12/10--18/10 & \svAten & Xây dựng pipeline thu thập dữ liệu tự động 100 mã VN100 qua thư viện \texttt{vnstock} và lưu dữ liệu thô tại \texttt{data/raw/}. \\ \hline
+    Tuần 2 & 12/10--18/10 & \svBten & Thu thập metadata phân ngành ICB của 100 cổ phiếu, xây dựng từ điển dữ liệu tài chính phục vụ phân tích. \\ \hline
+    Tuần 3 & 19/10--25/10 & \svAten & Kiểm toán dữ liệu khuyết, phát hiện 2 mã thiếu (VTP, NAB) và 68 ngày nghỉ lễ sàn HOSE, thực hiện Forward-fill. \\ \hline
+    Tuần 3 & 19/10--25/10 & \svBten & Tính chuỗi lợi suất logarit, kiểm định phân bố chuẩn Jarque-Bera và phân tích hiệu ứng đuôi béo (Fat-tails). \\ \hline
+    Tuần 4 & 26/10--30/10 & \svAten \newline \svBten & Tính ma trận Pearson và khoảng cách mêtric Mantegna, chia tập Train/Test theo chu kỳ RMT và hoàn thiện Báo cáo Kiểm tra số 1. \\ \hline
+    Tuần 5 & 31/10--06/11 & \svAten & Cài đặt và thực nghiệm 4 tiêu chí liên kết trên ma trận Mantegna, đo hệ số Cophenetic CCC (\texttt{nb07}) và vẽ Dendrogram. \\ \hline
+    Tuần 5 & 31/10--06/11 & \svBten & Cài đặt và đối chứng các thuật toán phân cụm ($K$-Means, Bisecting, DIANA, Agglomerative) (\texttt{nb06}), xây dựng 2 Baseline PCA 5D/45D. \\ \hline
+    Tuần 6 & 07/11--13/11 & \svAten & Quét thực nghiệm $K \in [3, 15]$, thiết lập ma trận đa tiêu chí chốt $K^*=10$ (\texttt{nb07}), đánh giá ARI liên pha và đối chiếu ICB (\texttt{nb08}). \\ \hline
+    Tuần 6 & 07/11--13/11 & \svBten & Cài đặt kiểm định Block Sub-sampling ($B=30$), phân tích mẫu ranh giới Silhouette âm (\texttt{nb07}) và hoàn thiện Báo cáo Kiểm tra số 2. \\ \hline
+    Tuần 7 & 14/11--20/11 & \svAten & Cài đặt khử nhiễu phổ trị riêng RMT Marchenko--Pastur, Ledoit--Wolf Shrinkage và phân tích hạn chế mô hình Mốc 2 (\texttt{nb09}). \\ \hline
+    Tuần 7 & 14/11--20/11 & \svBten & Cài đặt thuật toán tổ hợp Consensus Ward ($B=30$), thử nghiệm Spectral Clustering, GMM và chạy Grid Search trên 15 khối Train CV (\texttt{nb09}). \\ \hline
+    Tuần 8 & 21/11--27/11 & \svAten \newline \svBten & Lập bảng Ablation Study 8 mô hình, chạy Backtest Out-of-Sample (2025--2026) so với VN100 EW và 1.000 mẫu Monte Carlo, viết Chương 6 và chuẩn hóa toàn bộ Báo cáo Kiểm tra số 3. \\ \hline
+\end{xltabular}
+\endgroup

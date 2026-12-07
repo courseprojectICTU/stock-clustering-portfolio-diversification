@@ -1,0 +1,329 @@
+{
+  "rmt_diagnostics": {
+    "q_N_over_T": 0.13261163734776726,
+    "lambda_minus": 0.40429402161197503,
+    "lambda_plus": 1.8609292530835595,
+    "n_signal_eigs": 4,
+    "n_noise_eigs": 94,
+    "cond_raw": 572.4497945800869,
+    "cond_lw": 491.31902091885286,
+    "cond_rmt": 89.50803242086995,
+    "lw_shrinkage": 0.014401898004697886
+  },
+  "cv_grid_search": {
+    "total_configs": 42,
+    "feasible_configs": 31,
+    "top_cv_config": {
+      "corr_mode": "RMT-MP",
+      "algorithm": "Consensus_Ward",
+      "K": 7,
+      "cv_sil_mean": 0.04134055830718907,
+      "cv_delta_mean": 0.16019190429447328,
+      "cv_ari_mean": 0.7137796889031425,
+      "composite_cv": 0.9209216308855156
+    }
+  },
+  "ablation_table": [
+    {
+      "model": "1. Baseline: KMeans (PCA 5D, K=10)",
+      "K": 10,
+      "n_singletons": 0,
+      "max_share": 0.1531,
+      "train_sil": 0.0301,
+      "train_delta": 0.1354,
+      "cv_sil_mean": 0.0239,
+      "cv_sil_std": 0.0035,
+      "cv_delta_mean": 0.1341,
+      "cv_delta_std": 0.0074,
+      "cv_ari_mean": 0.5993,
+      "cv_ari_std": 0.0558,
+      "test_sil": 0.0027,
+      "test_delta": 0.0939
+    },
+    {
+      "model": "2. Mốc 2: Ward (Raw, K=10)",
+      "K": 10,
+      "n_singletons": 0,
+      "max_share": 0.2143,
+      "train_sil": 0.0296,
+      "train_delta": 0.1389,
+      "cv_sil_mean": 0.0255,
+      "cv_sil_std": 0.0081,
+      "cv_delta_mean": 0.1487,
+      "cv_delta_std": 0.0132,
+      "cv_ari_mean": 0.6138,
+      "cv_ari_std": 0.1129,
+      "test_sil": 0.015,
+      "test_delta": 0.1096
+    },
+    {
+      "model": "3. + Dữ liệu Ledoit-Wolf: Ward (K=10)",
+      "K": 10,
+      "n_singletons": 0,
+      "max_share": 0.2347,
+      "train_sil": 0.0306,
+      "train_delta": 0.1472,
+      "cv_sil_mean": 0.0254,
+      "cv_sil_std": 0.0083,
+      "cv_delta_mean": 0.1469,
+      "cv_delta_std": 0.0149,
+      "cv_ari_mean": 0.6286,
+      "cv_ari_std": 0.1184,
+      "test_sil": 0.0158,
+      "test_delta": 0.1149
+    },
+    {
+      "model": "4. + Dữ liệu RMT-MP: Ward (K=10)",
+      "K": 10,
+      "n_singletons": 3,
+      "max_share": 0.2449,
+      "train_sil": 0.0349,
+      "train_delta": 0.1538,
+      "cv_sil_mean": 0.0386,
+      "cv_sil_std": 0.008,
+      "cv_delta_mean": 0.1668,
+      "cv_delta_std": 0.009,
+      "cv_ari_mean": 0.6557,
+      "cv_ari_std": 0.1107,
+      "test_sil": 0.0179,
+      "test_delta": 0.1271
+    },
+    {
+      "model": "5. + Thuật toán mới: GMM (PCA 5D, K=10)",
+      "K": 10,
+      "n_singletons": 0,
+      "max_share": 0.2449,
+      "train_sil": 0.0253,
+      "train_delta": 0.1641,
+      "cv_sil_mean": 0.0207,
+      "cv_sil_std": 0.008,
+      "cv_delta_mean": 0.1379,
+      "cv_delta_std": 0.0173,
+      "cv_ari_mean": 0.5662,
+      "cv_ari_std": 0.0796,
+      "test_sil": -0.0104,
+      "test_delta": 0.1042
+    },
+    {
+      "model": "6. + Thuật toán mới: Spectral (RMT-MP, K=10)",
+      "K": 10,
+      "n_singletons": 6,
+      "max_share": 0.3367,
+      "train_sil": 0.0463,
+      "train_delta": 0.1376,
+      "cv_sil_mean": 0.0453,
+      "cv_sil_std": 0.0035,
+      "cv_delta_mean": 0.1495,
+      "cv_delta_std": 0.0132,
+      "cv_ari_mean": 0.8573,
+      "cv_ari_std": 0.13,
+      "test_sil": -0.0513,
+      "test_delta": 0.0849
+    },
+    {
+      "model": "7. + Tổ hợp: Consensus Ward (Ledoit-Wolf, K=10)",
+      "K": 10,
+      "n_singletons": 0,
+      "max_share": 0.2245,
+      "train_sil": 0.0299,
+      "train_delta": 0.1513,
+      "cv_sil_mean": 0.0199,
+      "cv_sil_std": 0.0066,
+      "cv_delta_mean": 0.1437,
+      "cv_delta_std": 0.0099,
+      "cv_ari_mean": 0.6245,
+      "cv_ari_std": 0.1322,
+      "test_sil": 0.0114,
+      "test_delta": 0.1142
+    },
+    {
+      "model": "8. Quán quân CV: Consensus Ward (RMT-MP, K=7)",
+      "K": 7,
+      "n_singletons": 0,
+      "max_share": 0.3061,
+      "train_sil": 0.0398,
+      "train_delta": 0.15,
+      "cv_sil_mean": 0.0413,
+      "cv_sil_std": 0.0091,
+      "cv_delta_mean": 0.1602,
+      "cv_delta_std": 0.0182,
+      "cv_ari_mean": 0.7138,
+      "cv_ari_std": 0.1021,
+      "test_sil": 0.0014,
+      "test_delta": 0.1103
+    }
+  ],
+  "backtest_table": [
+    {
+      "strategy": "Benchmark: VN100 Equal-Weighted (98 mã)",
+      "reps": "All 98",
+      "cum_ret": 0.0928,
+      "ann_ret": 0.0513,
+      "ann_vol": 0.2098,
+      "sharpe": 0.03,
+      "mdd": -0.2128
+    },
+    {
+      "strategy": "HRP (98 mã, Ledoit-Wolf Ward)",
+      "reps": "All 98 (HRP)",
+      "cum_ret": -0.1662,
+      "ann_ret": -0.0974,
+      "ann_vol": 0.1563,
+      "sharpe": -0.9107,
+      "mdd": -0.3253
+    },
+    {
+      "strategy": "Baseline KMeans5D (K=10) [Medoid+InvVol]",
+      "reps": "MWG,PC1,GVR,MBB,PDR,VCI,VRE,DXG,PTB,DCM",
+      "cum_ret": 0.1133,
+      "ann_ret": 0.0624,
+      "ann_vol": 0.2459,
+      "sharpe": 0.0706,
+      "mdd": -0.2739
+    },
+    {
+      "strategy": "Mốc 2: Ward Raw (K=10) [MaxSharpe+EW]",
+      "reps": "DBC,FTS,DGC,HAH,FPT,LPB,BAF,VRE,KOS,VPI",
+      "cum_ret": -0.207,
+      "ann_ret": -0.1226,
+      "ann_vol": 0.1939,
+      "sharpe": -0.8645,
+      "mdd": -0.3577
+    },
+    {
+      "strategy": "Mốc 2: Ward Raw (K=10) [MinVol+EW]",
+      "reps": "KDH,HPG,DPM,PLX,FPT,ACB,AGG,VIC,KOS,VPI",
+      "cum_ret": -0.0212,
+      "ann_ret": -0.012,
+      "ann_vol": 0.1836,
+      "sharpe": -0.3103,
+      "mdd": -0.2954
+    },
+    {
+      "strategy": "Mốc 2: Ward Raw (K=10) [Medoid+EW]",
+      "reps": "GVR,VCI,DCM,PVT,MWG,MBB,PDR,VHM,TMS,VNM",
+      "cum_ret": 0.2499,
+      "ann_ret": 0.134,
+      "ann_vol": 0.2201,
+      "sharpe": 0.4044,
+      "mdd": -0.2157
+    },
+    {
+      "strategy": "Mốc 2: Ward Raw (K=10) [Medoid+InvVol]",
+      "reps": "GVR,VCI,DCM,PVT,MWG,MBB,PDR,VHM,TMS,VNM",
+      "cum_ret": 0.291,
+      "ann_ret": 0.1549,
+      "ann_vol": 0.2126,
+      "sharpe": 0.5168,
+      "mdd": -0.1883
+    },
+    {
+      "strategy": "Mốc 2: Ward Raw (K=10) [Medoid+MinVar]",
+      "reps": "GVR,VCI,DCM,PVT,MWG,MBB,PDR,VHM,TMS,VNM",
+      "cum_ret": 0.3023,
+      "ann_ret": 0.1605,
+      "ann_vol": 0.208,
+      "sharpe": 0.5556,
+      "mdd": -0.1589
+    },
+    {
+      "strategy": "Mốc 3 CV#1: Consensus RMT-MP (K=7) [Medoid+EW]",
+      "reps": "MBB,TMS,DCM,PC1,SSI,PDR,VRE",
+      "cum_ret": 0.1311,
+      "ann_ret": 0.0719,
+      "ann_vol": 0.2386,
+      "sharpe": 0.1128,
+      "mdd": -0.2652
+    },
+    {
+      "strategy": "Mốc 3 CV#1: Consensus RMT-MP (K=7) [Medoid+MinVar]",
+      "reps": "MBB,TMS,DCM,PC1,SSI,PDR,VRE",
+      "cum_ret": 0.1888,
+      "ann_ret": 0.1024,
+      "ann_vol": 0.2098,
+      "sharpe": 0.2735,
+      "mdd": -0.2416
+    },
+    {
+      "strategy": "Mốc 3 (K=10): Consensus LW (K=10) [MaxSharpe+EW]",
+      "reps": "LPB,VRE,KOS,VPI,FTS,BAF,DBC,FPT,DGC,VSH",
+      "cum_ret": -0.2416,
+      "ann_ret": -0.1444,
+      "ann_vol": 0.1747,
+      "sharpe": -1.0839,
+      "mdd": -0.3566
+    },
+    {
+      "strategy": "Mốc 3 (K=10): Consensus LW (K=10) [Medoid+EW]",
+      "reps": "MBB,VHM,TMS,VNM,VCI,NVL,GVR,MWG,DCM,PC1",
+      "cum_ret": 0.2984,
+      "ann_ret": 0.1586,
+      "ann_vol": 0.2192,
+      "sharpe": 0.5181,
+      "mdd": -0.1903
+    },
+    {
+      "strategy": "Mốc 3 (K=10): Consensus LW (K=10) [Medoid+InvVol]",
+      "reps": "MBB,VHM,TMS,VNM,VCI,NVL,GVR,MWG,DCM,PC1",
+      "cum_ret": 0.3307,
+      "ann_ret": 0.1747,
+      "ann_vol": 0.2127,
+      "sharpe": 0.6099,
+      "mdd": -0.1807
+    },
+    {
+      "strategy": "Mốc 3 (K=10): Consensus LW (K=10) [Medoid+MinVar]",
+      "reps": "MBB,VHM,TMS,VNM,VCI,NVL,GVR,MWG,DCM,PC1",
+      "cum_ret": 0.3039,
+      "ann_ret": 0.1614,
+      "ann_vol": 0.2064,
+      "sharpe": 0.5638,
+      "mdd": -0.1599
+    },
+    {
+      "strategy": "Monte Carlo 1.000 Random (K=10, Mean)",
+      "reps": "10 random stocks x 1000 runs",
+      "cum_ret": 0.0987,
+      "ann_ret": 0.0511,
+      "ann_vol": 0.2295,
+      "sharpe": 0.0216,
+      "mdd": -0.267
+    }
+  ],
+  "monte_carlo_1000": {
+    "cum_ret_mean": 0.09870483966190978,
+    "ann_ret_mean": 0.051074262670084934,
+    "ann_ret_std": 0.0966730651846288,
+    "ann_vol_mean": 0.22952210206617657,
+    "ann_vol_std": 0.02060568018353376,
+    "sharpe_mean": 0.02159501759587916,
+    "sharpe_std": 0.4295749070902531,
+    "mdd_mean": -0.2669862408647964
+  },
+  "final_portfolio_consensus_lw_k10": {
+    "representatives": [
+      "MBB",
+      "VHM",
+      "TMS",
+      "VNM",
+      "VCI",
+      "NVL",
+      "GVR",
+      "MWG",
+      "DCM",
+      "PC1"
+    ],
+    "invvol_weights": [
+      0.1196,
+      0.1159,
+      0.1,
+      0.1667,
+      0.0738,
+      0.0833,
+      0.0799,
+      0.0989,
+      0.0807,
+      0.0814
+    ]
+  }
+}

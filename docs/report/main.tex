@@ -1,0 +1,60 @@
+% !TEX program = xelatex
+% =====================================================================
+%  MAIN FILE - GHÉP TOÀN BỘ BÁO CÁO TIỂU LUẬN HỌC PHẦN HỌC MÁY (ICTU)
+% =====================================================================
+\input{preamble}
+
+\begin{document}
+
+% =====================================================================
+%  TRANG BÌA & PHẦN ĐẦU (đánh số trang La Mã)
+% =====================================================================
+\input{frontmatter/00_trang_bia}
+
+\pagenumbering{roman}
+\pagestyle{plain}
+
+\input{frontmatter/01_nhan_xet_gv}
+\input{frontmatter/02_loi_cam_doan}
+\input{frontmatter/03_loi_cam_on}
+\input{frontmatter/04_bang_phan_cong}
+
+% ---------------- Mục lục, danh mục ----------------
+\begingroup\setstretch{1.1}\tableofcontents\endgroup
+\listoffigures
+\listoftables
+
+\input{frontmatter/05_danh_muc_viet_tat}
+
+% =====================================================================
+%  PHẦN NỘI DUNG CHÍNH (đánh số trang Ả Rập)
+% =====================================================================
+\clearpage
+\pagenumbering{arabic}
+\pagestyle{fancy}
+
+\input{chapters/00_mo_dau}
+\input{chapters/01_chuong_1_bai_toan_ly_thuyet}
+\input{chapters/02_chuong_2_thu_thap_eda}
+\input{chapters/03_chuong_3_tien_xu_ly}
+\input{chapters/04_chuong_4_thuc_nghiem_phan_cum}
+\input{chapters/05_chuong_5_on_dinh_icb}
+\input{chapters/06_chuong_6_toi_uu_danh_muc}
+
+% =====================================================================
+%  KẾT LUẬN & TÀI LIỆU THAM KHẢO
+% =====================================================================
+\input{backmatter/01_ket_luan}
+\input{backmatter/03_tai_lieu_tham_khao}
+
+% =====================================================================
+%  PHỤ LỤC
+% =====================================================================
+\appendix
+\renewcommand{\bmchapname}{Phụ lục}
+\addtocontents{toc}{\protect\renewcommand{\protect\tocchapname}{\appendixname}}
+
+\input{backmatter/04_phu_luc_a_huong_dan}
+\input{backmatter/05_phu_luc_b_nhat_ky}
+
+\end{document}

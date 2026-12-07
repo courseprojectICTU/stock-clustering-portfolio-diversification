@@ -1,0 +1,171 @@
+\chapter{Xác định bài toán học máy và cơ sở lý thuyết}
+\label{chap:xacdinhbaitoan}
+
+\section{Bối cảnh thực tiễn và bài toán đa dạng hóa danh mục}
+Trong quản lý danh mục đầu tư theo lý thuyết hiện đại của Harry Markowitz \cite{markowitz1952}, phương sai của một danh mục gồm $N$ tài sản với các tỷ trọng phân bổ $w = [w_1, \dots, w_N]^T$ ($\sum_{i=1}^N w_i = 1$) được tính theo công thức:
+\begin{equation}
+  \sigma_p^2 = \sum_{i=1}^N w_i^2 \sigma_i^2 + 2 \sum_{i=1}^{N} \sum_{j < i} w_i w_j \sigma_i \sigma_j \rho_{ij}
+  \label{eq:markowitz}
+\end{equation}
+Trong đó $\sigma_i, \sigma_j$ là độ lệch chuẩn dùng để đo lường rủi ro biến động của tài sản $i$ và $j$, còn $\rho_{ij} \in [-1, 1]$ là hệ số tương quan giữa hai chuỗi lợi suất.
+
+Từ phương trình (\ref{eq:markowitz}), có thể thấy số lượng thành phần hiệp phương sai tăng theo cấp số bậc hai $N(N-1)/2$. Khi các tài sản có hệ số tương quan đồng pha mạnh ($\rho_{ij} \to 1$), rủi ro của danh mục xấp xỉ bằng bình quân gia quyền rủi ro các tài sản đơn lẻ, triệt tiêu hoàn toàn lợi ích của việc đa dạng hóa. Ngược lại, nếu nhóm các tài sản được lựa chọn có hệ số tương quan thấp ($\rho_{ij} \to 0$) hoặc ngược pha ($\rho_{ij} < 0$), thành phần thứ hai trong phương trình (\ref{eq:markowitz}) sẽ tiệm cận về 0 hoặc mang giá trị âm, giúp giảm mạnh độ biến động tổng thể $\sigma_p$ của danh mục.
+
+Do đó, vấn đề cốt lõi của bài toán đầu tư thực tế là: \textit{Làm thế nào để phân nhóm tự động hàng trăm cổ phiếu trên thị trường thành các cụm có tính chất đồng biến động cao trong nội bộ cụm, nhưng hoàn toàn độc lập hoặc phân kỳ giữa các cụm khác nhau?} Giải quyết được bài toán này sẽ cung cấp cơ sở dữ liệu định lượng vững chắc để nhà đầu tư chỉ cần chọn ra các đại diện ưu tú từ các cụm khác nhau, thiết lập một danh mục đa dạng hóa tối ưu mà không bị lệ thuộc vào định kiến chủ quan của nhãn ngành truyền thống.
+
+Quy trình thực hiện tổng quát của đề tài được mô tả trực quan trong Hình~\ref{fig:quytrinh}.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+      node distance=0.45cm,
+      buoc/.style={draw,rounded corners=3pt,fill=black!5,minimum height=1.55cm,
+                   text width=2.25cm,align=center,font=\small},
+      buochientai/.style={draw,rounded corners=3pt,fill=blue!10,draw=blue!80,line width=1pt,minimum height=1.55cm,
+                   text width=2.25cm,align=center,font=\small\bfseries},
+      mui/.style={-{Stealth[length=2.5mm]},thick}]
+    \node[buochientai] (b1) {Phát biểu\\bài toán};
+    \node[buochientai,right=of b1] (b2) {Thu thập\\dữ liệu};
+    \node[buochientai,right=of b2] (b3) {Tiền xử lý\\\& Mêtric};
+    \node[buochientai,right=of b3] (b4) {Huấn luyện\\phân cụm};
+    \node[buochientai,right=of b4] (b5) {Đánh giá\\\& ARI};
+    \node[buochientai,below=0.9cm of b4] (b6) {Tối ưu \&\\Đối chiếu ICB};
+    \node[buochientai] (b7) at (b2 |- b6) {Đa dạng hóa\\\& Backtest};
+    \draw[mui] (b1) -- (b2);
+    \draw[mui] (b2) -- (b3);
+    \draw[mui] (b3) -- (b4);
+    \draw[mui] (b4) -- (b5);
+    \draw[mui] (b5) |- (b6);
+    \draw[mui] (b6) -- (b4);
+    \draw[mui] (b6) -- (b7);
+  \end{tikzpicture}
+  \caption{Quy trình tổng thể dự án học máy (các khối tô màu xanh đại diện cho các bước đã hoàn thành)}
+  \label{fig:quytrinh}
+\end{figure}
+
+\section{Phát biểu bài toán học máy theo Mitchell}
+Để chuyển bài toán thực tế thành bài toán kỹ thuật giải quyết được bằng học máy, nhóm mô hình hóa bài toán theo định nghĩa hình thức của Tom Mitchell \cite{mitchell1997} với bộ ba $(T, E, P)$:
+\begin{itemize}
+  \item \textbf{Loại bài toán học máy:} Học không giám sát (Unsupervised Learning) -- Cụ thể là Phân cụm chuỗi thời gian tài chính (Financial Time-Series Clustering).
+  \item \textbf{Nhiệm vụ $T$ (Task):} Phân chia tập hợp $N = 98$ cổ phiếu rổ VN100 thành $k$ cụm rời nhau $C = \{C_1, C_2, \dots, C_k\}$ dựa trên ma trận khoảng cách đồng biến động giá lịch sử, sao cho:
+  \begin{equation}
+    \forall i, j \in C_m \implies d(i, j) \to \min, \quad \forall i \in C_m, l \in C_p \ (m \ne p) \implies d(i, l) \to \max
+  \end{equation}
+  \item \textbf{Kinh nghiệm $E$ (Experience):} Dữ liệu chuỗi thời gian giá đóng cửa điều chỉnh và chuỗi lợi suất logarit hàng ngày của 98 cổ phiếu trên sàn HOSE trong giai đoạn In-Sample từ 01/01/2022 đến 31/12/2024, gồm 739 phiên giao dịch tập Train.
+  \item \textbf{Độ đo hiệu năng $P$ (Performance Measure):}
+  \begin{enumerate}
+    \item \textit{Độ đo hình học nội bộ:} Hệ số Silhouette Score ($s_i \in [-1, 1]$) đo lường mức độ gắn kết nội cụm và phân tách ngoại cụm, còn Hệ số tương quan Cophenetic (CCC) đo độ trung thực của cây phân cấp so với ma trận khoảng cách gốc.
+    \item \textit{Độ đo tính bền vững qua thời gian:} Chỉ số Adjusted Rand Index (ARI) giữa cấu trúc cụm học được trên tập Train so với các giai đoạn thị trường kiểm thử Out-of-Sample.
+    \item \textit{Độ đo thực tiễn tài chính:} Tỷ số Sharpe (Sharpe Ratio), mức sụt giảm vốn tối đa (Maximum Drawdown) của danh mục đầu tư đa dạng hóa được tạo từ các cụm so với danh mục ngẫu nhiên và chỉ số thị trường VN-Index.
+  \end{enumerate}
+  \item \textbf{Đơn vị mẫu (Instance):} Mỗi mẫu dữ liệu là một mã cổ phiếu ($N = 98$ mẫu).
+  \item \textbf{Đầu vào (Input):} Ma trận khoảng cách mêtric Mantegna $D \in \mathbb{R}^{98 \times 98}$ được tính toán độc lập từ ma trận tương quan lợi suất trên tập Train.
+  \item \textbf{Đầu ra (Output):} Nhãn cụm $y_i \in \{1, 2, \dots, k\}$ gán cho từng cổ phiếu và cấu trúc cây phân cấp Dendrogram biểu diễn quan hệ liên kết giữa các cổ phiếu.
+\end{itemize}
+
+\section{Mục tiêu và tiêu chí thành công}
+Nhóm chuyển đổi các mục tiêu tài chính định tính thành các chỉ số kỹ thuật định lượng có mức tham chiếu cụ thể như trình bày trong Bảng~\ref{tab:muctieu_chiso}.
+
+\begin{table}[H]
+  \centering
+  \caption{Bảng chuyển đổi mục tiêu thực tế thành chỉ số học máy và tiêu chí thành công}
+  \label{tab:muctieu_chiso}
+  \begin{tabularx}{\textwidth}{|p{3.2cm}|X|p{2.8cm}|>{\centering\arraybackslash}p{2.5cm}|}
+    \hline
+    \rowcolor{black!8}\textbf{Mục tiêu thực tế} & \textbf{Mục tiêu kỹ thuật học máy} & \textbf{Chỉ số đo lường} & \textbf{Mức kỳ vọng / Tham chiếu} \\ \hline
+    Phân tách rõ ràng các nhóm cổ phiếu biến động khác biệt & Tối ưu hóa khoảng cách giữa các tâm cụm và thu hẹp phương sai nội cụm & Silhouette Score ($S$) & $S \ge 0.25$\newline (Trung bình toàn cụm) \\ \hline
+    Bảo toàn cấu trúc phân cấp thị trường & Cây Dendrogram phản ánh chính xác ma trận khoảng cách thực tế & Cophenetic Correlation (CCC) & $\text{CCC} \ge 0.70$ \\ \hline
+    Cấu trúc cụm bền vững, không bị vỡ khi thị trường đổi pha & Phân cụm trên tập Train giữ được độ tương đồng cao khi kiểm thử sang tập Test & Adjusted Rand Index (ARI) & $\text{ARI} \ge 0.40$ \\ \hline
+    Đa dạng hóa danh mục, giảm thiểu rủi ro biến động & Danh mục gồm các mã đại diện mỗi cụm có độ biến động thấp hơn thị trường chung & Độ biến động năm ($\sigma_{ann}$) & $\sigma_{ann} < \sigma_{\text{VN-Index}}$ \\ \hline
+    Tối ưu hóa hiệu quả sinh lời trên một đơn vị rủi ro & Tăng tỷ suất sinh lời vượt trội trên mức lãi suất phi rủi ro ($r_f = 4.5\%$) & Tỷ số Sharpe danh mục ($SR$) & $SR \ge 1.0$\newline (Vượt trội VN-Index) \\ \hline
+    Bảo vệ vốn trong giai đoạn thị trường sụt giảm & Hạn chế tổn thất vốn tích lũy trong các đợt sụt giảm mạnh ngoài mẫu & Maximum Drawdown (MDD) & Giảm thiểu ít nhất 20\% so với VN-Index \\ \hline
+  \end{tabularx}
+\end{table}
+
+\section{Cơ sở lý thuyết về không gian khoảng cách trong dữ liệu tài chính}
+
+\subsection{Nghịch lý của khoảng cách Euclid trên chuỗi lợi suất}
+Trong học máy truyền thống, khoảng cách Euclid là độ đo phổ biến nhất:
+\begin{equation}
+  d_{\text{Euclid}}(u, v) = \sqrt{\sum_{t=1}^T (r_{u, t} - r_{v, t})^2}
+\end{equation}
+Tuy nhiên, trong không gian chuỗi thời gian tài chính, khoảng cách Euclid gặp phải hai nghịch lý toán học nghiêm trọng như minh họa trong Hình~\ref{fig:euclid_vs_pearson}:
+\begin{enumerate}
+  \item \textit{Nghịch lý đồng pha khác biên độ:} Giả sử hai cổ phiếu $A$ và $B$ biến động đồng pha 100\%, tức là cùng tăng và cùng giảm tại mọi phiên, nhưng mã $A$ có biên độ dao động $\pm 7\%$ trong khi mã $B$ dao động $\pm 2\%$. Khoảng cách Euclid giữa hai chuỗi này sẽ rất lớn do chênh lệch biên độ, dẫn đến việc mô hình phân cụm tách nhầm hai cổ phiếu đồng pha này vào hai cụm khác nhau.
+  \item \textit{Nghịch lý ngược pha biên độ nhỏ:} Giả sử hai cổ phiếu $C$ và $D$ biến động hoàn toàn ngược chiều nhau nhưng cả hai đều có biên độ dao động rất bé quanh mức 0. Khoảng cách Euclid giữa chúng sẽ rất nhỏ, khiến thuật toán gom nhầm hai tài sản ngược pha vào cùng một cụm.
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \IfFileExists{images/hinh_euclidean_vs_pearson.png}
+    {\includegraphics[width=0.92\textwidth]{hinh_euclidean_vs_pearson.png}}
+    {\khunghinh{14cm}{7cm}{Hình minh họa Nghịch lý Euclid vs Pearson}}
+  \caption{Minh họa nghịch lý khoảng cách Euclid so với tương quan Pearson trên chuỗi tài chính}
+  \label{fig:euclid_vs_pearson}
+\end{figure}
+
+\subsection{Khoảng cách mêtric Mantegna}
+Để triệt tiêu ảnh hưởng của biên độ giá và tập trung đo lường độ đồng biến động pha, hệ số tương quan tuyến tính Pearson được sử dụng:
+\begin{equation}
+  \rho_{ij} = \frac{\sum_{t=1}^T (r_{i, t} - \bar{r}_i)(r_{j, t} - \bar{r}_j)}{\sqrt{\sum_{t=1}^T (r_{i, t} - \bar{r}_i)^2 \sum_{t=1}^T (r_{j, t} - \bar{r}_j)^2}} \in [-1, 1]
+\end{equation}
+Mặc dù $\rho_{ij}$ phản ánh tương quan tuyến tính, đây chỉ là độ đo tương đồng (similarity measure) chứ không phải khoảng cách mêtric vì $\rho_{ii} = 1 \ne 0$, $\rho_{ij}$ có thể mang giá trị âm, và nếu lấy hiệu số $1 - \rho_{ij}$ thì đại lượng này vi phạm bất đẳng thức tam giác. Khi áp dụng các thuật toán phân cụm phân cấp trên độ đo phi mêtric, cây Dendrogram sẽ xảy ra hiện tượng đảo nhánh (tree inversion), làm sai lệch cấu trúc phân cấp.
+
+Nhà vật lý thống kê Rosario N. Mantegna \cite{mantegna1999} đã đề xuất phép biến đổi chuẩn hóa:
+\begin{equation}
+  d(i, j) = \sqrt{2(1 - \rho_{ij})}
+  \label{eq:mantegna}
+\end{equation}
+Về mặt hình học vi phân, nếu chuẩn hóa các vector lợi suất $r_i$ về giá trị kỳ vọng bằng 0 và phương sai bằng 1 ($z_i = (r_i - \bar{r}_i)/\sigma_i$), thì vector $z_i/\sqrt{T}$ là một điểm nằm trên mặt cầu đơn vị trong không gian $\mathbb{R}^T$. Khi đó, khoảng cách Euclid giữa hai điểm trên mặt cầu đơn vị chính là:
+\begin{equation}
+  \| z_i^* - z_j^* \|_2^2 = \|z_i^*\|^2 + \|z_j^*\|^2 - 2 \langle z_i^*, z_j^* \rangle = 1 + 1 - 2\rho_{ij} = 2(1 - \rho_{ij})
+\end{equation}
+Do đó, $d(i, j) = \sqrt{2(1 - \rho_{ij})}$ là khoảng cách Euclid chuẩn tắc trên mặt cầu đơn vị, đảm bảo thỏa mãn đầy đủ 4 tiên đề của một không gian mêtric:
+\begin{enumerate}
+  \item \textit{Tính không âm:} $d(i, j) \ge 0, \ \forall i, j$.
+  \item \textit{Tính đồng nhất:} $d(i, j) = 0 \iff \rho_{ij} = 1$, tức là hai cổ phiếu biến động giống hệt nhau.
+  \item \textit{Tính đối xứng:} $d(i, j) = d(j, i), \ \forall i, j$.
+  \item \textit{Bất đẳng thức tam giác:} $d(i, j) \le d(i, k) + d(k, j), \ \forall i, j, k$.
+\end{enumerate}
+
+Khoảng cách Mantegna $d(i, j) \in [0, 2]$ có các mốc giá trị thực tiễn rất rõ ràng:
+\begin{itemize}
+  \item $\rho = 1 \implies d = 0$: Hai cổ phiếu hoàn toàn đồng pha, gom chung cụm.
+  \item $\rho = 0 \implies d = \sqrt{2} \approx 1.414$: Hai cổ phiếu độc lập thống kê, lý tưởng cho việc đa dạng hóa danh mục.
+  \item $\rho = -1 \implies d = 2.0$: Hai cổ phiếu biến động ngược pha hoàn toàn, tối ưu cho chiến lược phòng hộ rủi ro (Hedging).
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \IfFileExists{images/hinh_mantegna_metric.png}
+    {\includegraphics[width=0.92\textwidth]{hinh_mantegna_metric.png}}
+    {\khunghinh{14cm}{7cm}{Hình minh họa Phép biến đổi Mantegna}}
+  \caption{Phép biến đổi Mantegna từ hệ số tương quan $\rho$ sang khoảng cách mêtric $d$}
+  \label{fig:mantegna_metric}
+\end{figure}
+
+\section{Lý giải phương pháp phân chia dữ liệu và chỉ số đánh giá}
+
+\subsection{Chiến lược phân chia Hold-out theo thời gian (Chronological Split)}
+Trong học máy thông thường, phương pháp kiểm định chéo $K$-Fold ngẫu nhiên (Random $K$-Fold Cross Validation) được áp dụng rộng rãi. Tuy nhiên, đối với dữ liệu tài chính dạng chuỗi thời gian, áp dụng $K$-Fold ngẫu nhiên là một sai lầm nghiêm trọng vì:
+\begin{enumerate}
+  \item \textit{Vi phạm tính nhân quả thời gian (Look-ahead bias):} Việc xáo trộn ngẫu nhiên khiến các điểm dữ liệu trong tương lai bị rò rỉ vào tập huấn luyện để dự đoán các quan sát trong quá khứ.
+  \item \textit{Tự tương quan chuỗi (Serial Correlation):} Lợi suất tài chính có tính chất tụ cụm biến động (Volatility Clustering), tức là dữ liệu ngày hôm trước có tương quan thông tin mạnh với ngày hôm sau. Do đó, xáo trộn ngẫu nhiên sẽ thổi phồng hiệu năng mô hình giả tạo.
+\end{enumerate}
+
+Theo Marcos López de Prado \cite{lopezdeprado2018}, phương pháp phù hợp là phân chia theo trục thời gian tuyến tính (Chronological In-Sample vs Out-of-Sample Split). Trong đề tài này, đơn vị mẫu là $N = 98$ cổ phiếu, còn đặc trưng của mỗi cổ phiếu là chuỗi thời gian 1.186 phiên. Vì vậy, việc phân chia phải thực hiện trên trục thời gian thay vì chia trên danh sách cổ phiếu để không làm mất tài sản cần phân cụm hay lập danh mục.
+
+\subsection{Cơ sở Lý thuyết Ma trận Ngẫu nhiên (Random Matrix Theory -- RMT)}
+Để đảm bảo ma trận tương quan trên tập huấn luyện không bị nhiễu ngẫu nhiên chi phối, số lượng phiên giao dịch $T$ trong tập Train phải thỏa mãn tiêu chuẩn của Lý thuyết Ma trận Ngẫu nhiên \cite{laloux1999}. Theo định lý Marchenko--Pastur, khi tỷ số chất lượng dữ liệu:
+\begin{equation}
+  Q = \frac{T}{N}
+\end{equation}
+tiệm cận về 1 hoặc nhỏ hơn 1, các trị riêng của ma trận tương quan mẫu sẽ bị bao phủ hoàn toàn bởi dải nhiễu ngẫu nhiên $[\lambda_-, \lambda_+]$:
+\begin{equation}
+  \lambda_{\pm} = \left(1 \pm \sqrt{\frac{1}{Q}}\right)^2
+\end{equation}
+Để cấu trúc tương quan tài chính bộc lộ rõ nét và các trị riêng mang thông tin thực sự tách biệt khỏi dải nhiễu, tỷ số $Q$ bắt buộc phải lớn hơn 3 đến 5. Với $N = 98$ cổ phiếu, nhóm thiết kế tập Train gồm $T_{\text{train}} = 739$ phiên giao dịch (3 năm tròn 2022--2024), đạt tỷ số:
+\begin{equation}
+  Q_{\text{train}} = \frac{739}{98} \approx 7.54 \gg 1
+\end{equation}
+Tỷ số này đảm bảo ma trận tương quan In-Sample có độ tin cậy thống kê cao nhất, lọc sạch nhiễu trắng trước khi tiến hành phân cụm.
