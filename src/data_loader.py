@@ -80,6 +80,68 @@ SECTOR_MAP: dict[str, str] = {
     "CTD": "Xây dựng", "HHV": "Hạ tầng giao thông", "PTB": "Gỗ - Đá"
 }
 
+# ==== S&P 100 (OEX) - 101 mã (100 công ty, Alphabet có 2 lớp cổ phiếu GOOG/GOOGL) ====
+DEFAULT_SP100_SYMBOLS: list[str] = [
+    "AAPL", "ABBV", "ABT", "ACN", "ADBE", "AMAT", "AMD", "AMGN", "AMT", "AMZN",
+    "ANET", "AVGO", "AXP", "BA", "BAC", "BKNG", "BLK", "BMY", "BNY", "BRK.B",
+    "C", "CAT", "CMCSA", "COF", "COP", "COST", "CRM", "CSCO", "CVS", "CVX",
+    "DE", "DELL", "DHR", "DIS", "DUK", "EMR", "FDX", "GD", "GE", "GEV",
+    "GILD", "GM", "GOOG", "GOOGL", "GS", "HD", "IBM", "INTC", "INTU", "ISRG",
+    "JNJ", "JPM", "KO", "LIN", "LLY", "LMT", "LOW", "LRCX", "MA", "MCD",
+    "MDLZ", "MDT", "META", "MMM", "MO", "MRK", "MS", "MSFT", "MU", "NEE",
+    "NFLX", "NOW", "NVDA", "ORCL", "PANW", "PEP", "PFE", "PG", "PLTR", "PM",
+    "QCOM", "RTX", "SBUX", "SCHW", "SNDK", "SO", "T", "TMO", "TMUS", "TSLA",
+    "TXN", "UBER", "UNH", "UNP", "UPS", "USB", "V", "VZ", "WFC", "WMT", "XOM",
+]
+
+SP100_SECTOR_MAP: dict[str, str] = {
+    # Information Technology (24 mã)
+    "AAPL": "Công nghệ thông tin", "ACN": "Công nghệ thông tin", "ADBE": "Công nghệ thông tin",
+    "AMAT": "Công nghệ thông tin", "AMD": "Công nghệ thông tin", "ANET": "Công nghệ thông tin",
+    "AVGO": "Công nghệ thông tin", "CRM": "Công nghệ thông tin", "CSCO": "Công nghệ thông tin",
+    "DELL": "Công nghệ thông tin", "IBM": "Công nghệ thông tin", "INTC": "Công nghệ thông tin",
+    "INTU": "Công nghệ thông tin", "LRCX": "Công nghệ thông tin", "MSFT": "Công nghệ thông tin",
+    "MU": "Công nghệ thông tin", "NOW": "Công nghệ thông tin", "NVDA": "Công nghệ thông tin",
+    "ORCL": "Công nghệ thông tin", "PANW": "Công nghệ thông tin", "PLTR": "Công nghệ thông tin",
+    "QCOM": "Công nghệ thông tin", "SNDK": "Công nghệ thông tin", "TXN": "Công nghệ thông tin",
+    # Health Care (15 mã)
+    "ABBV": "Chăm sóc sức khỏe", "ABT": "Chăm sóc sức khỏe", "AMGN": "Chăm sóc sức khỏe",
+    "BMY": "Chăm sóc sức khỏe", "CVS": "Chăm sóc sức khỏe", "DHR": "Chăm sóc sức khỏe",
+    "GILD": "Chăm sóc sức khỏe", "ISRG": "Chăm sóc sức khỏe", "JNJ": "Chăm sóc sức khỏe",
+    "LLY": "Chăm sóc sức khỏe", "MDT": "Chăm sóc sức khỏe", "MRK": "Chăm sóc sức khỏe",
+    "PFE": "Chăm sóc sức khỏe", "TMO": "Chăm sóc sức khỏe", "UNH": "Chăm sóc sức khỏe",
+    # Financials (15 mã)
+    "AXP": "Dịch vụ tài chính", "BAC": "Dịch vụ tài chính", "BLK": "Dịch vụ tài chính",
+    "BNY": "Dịch vụ tài chính", "BRK.B": "Dịch vụ tài chính", "C": "Dịch vụ tài chính",
+    "COF": "Dịch vụ tài chính", "GS": "Dịch vụ tài chính", "JPM": "Dịch vụ tài chính",
+    "MA": "Dịch vụ tài chính", "MS": "Dịch vụ tài chính", "SCHW": "Dịch vụ tài chính",
+    "USB": "Dịch vụ tài chính", "V": "Dịch vụ tài chính", "WFC": "Dịch vụ tài chính",
+    # Industrials (14 mã)
+    "BA": "Hàng & Dịch vụ Công nghiệp", "CAT": "Hàng & Dịch vụ Công nghiệp",
+    "DE": "Hàng & Dịch vụ Công nghiệp", "EMR": "Hàng & Dịch vụ Công nghiệp",
+    "FDX": "Hàng & Dịch vụ Công nghiệp", "GD": "Hàng & Dịch vụ Công nghiệp",
+    "GE": "Hàng & Dịch vụ Công nghiệp", "GEV": "Hàng & Dịch vụ Công nghiệp",
+    "LMT": "Hàng & Dịch vụ Công nghiệp", "MMM": "Hàng & Dịch vụ Công nghiệp",
+    "RTX": "Hàng & Dịch vụ Công nghiệp", "UBER": "Hàng & Dịch vụ Công nghiệp",
+    "UNP": "Hàng & Dịch vụ Công nghiệp", "UPS": "Hàng & Dịch vụ Công nghiệp",
+    # Communication Services (9 mã)
+    "CMCSA": "Truyền thông", "DIS": "Truyền thông", "GOOG": "Truyền thông",
+    "GOOGL": "Truyền thông", "META": "Truyền thông", "NFLX": "Truyền thông",
+    "T": "Truyền thông", "TMUS": "Truyền thông", "VZ": "Truyền thông",
+    # Consumer Discretionary (8 mã)
+    "AMZN": "Bán lẻ", "BKNG": "Bán lẻ", "GM": "Bán lẻ", "HD": "Bán lẻ",
+    "LOW": "Bán lẻ", "MCD": "Bán lẻ", "SBUX": "Bán lẻ", "TSLA": "Bán lẻ",
+    # Consumer Staples (8 mã)
+    "COST": "Thực phẩm & Đồ uống", "KO": "Thực phẩm & Đồ uống", "MDLZ": "Thực phẩm & Đồ uống",
+    "MO": "Thực phẩm & Đồ uống", "PEP": "Thực phẩm & Đồ uống", "PG": "Thực phẩm & Đồ uống",
+    "PM": "Thực phẩm & Đồ uống", "WMT": "Thực phẩm & Đồ uống",
+    # Energy (3 mã)
+    "COP": "Dầu khí", "CVX": "Dầu khí", "XOM": "Dầu khí",
+    # Utilities (3 mã)
+    "DUK": "Dịch vụ tiện ích", "NEE": "Dịch vụ tiện ích", "SO": "Dịch vụ tiện ích",
+    # Materials (1 mã) & Real Estate (1 mã)
+    "LIN": "Tài nguyên Cơ bản", "AMT": "Bất động sản",
+}
 
 def get_vn100_symbols(source: str = "VCI") -> tuple[list[str], pd.DataFrame]:
     """Lấy danh sách mã rổ VN100 kèm bảng phân ngành ICB metadata.
@@ -106,6 +168,23 @@ def get_vn100_symbols(source: str = "VCI") -> tuple[list[str], pd.DataFrame]:
     print(f"[INFO] Khởi tạo danh sách {len(DEFAULT_VN100_SYMBOLS)} mã VN100 kèm metadata phân ngành.")
     return DEFAULT_VN100_SYMBOLS, df_meta
 
+def get_sp100_symbols() -> tuple[list[str], pd.DataFrame]:
+    """Lấy danh sách mã S&P 100 kèm bảng metadata GICS.
+
+    Returns:
+        tuple[list[str], pd.DataFrame]: (danh_sách_mã, dataframe_metadata)
+    """
+    rows = []
+    for sym in DEFAULT_SP100_SYMBOLS:
+        rows.append({
+            "symbol": sym,
+            "exchange": "US",        
+            "group": "S&P100",
+            "sector": SP100_SECTOR_MAP.get(sym, "Khác"),
+        })
+    df_meta = pd.DataFrame(rows)
+    print(f"[INFO] Khởi tạo danh sách {len(DEFAULT_SP100_SYMBOLS)} mã S&P 100 kèm metadata phân ngành GICS.")
+    return DEFAULT_SP100_SYMBOLS, df_meta
 
 def _fetch_from_vnstock_v5(symbol: str, start_date: str, end_date: str) -> Optional[pd.DataFrame]:
     """Tải lịch sử giá qua vnstock thế hệ mới (v5.x)."""
@@ -146,17 +225,17 @@ def _fetch_from_vnstock3(symbol: str, start_date: str, end_date: str, source: st
     return None
 
 
-def _fetch_from_yahoo_finance(symbol: str, start_date: str, end_date: str) -> Optional[pd.DataFrame]:
-    """Tải lịch sử giá miễn phí từ Yahoo Finance API cho mã HOSE (hậu tố .VN).
-
-    Cực kỳ ổn định, không yêu cầu cài đặt thêm package độc quyền, trả về đầy đủ
-    Adjusted Close, Open, High, Low, Volume.
+def _fetch_from_yahoo_finance(symbol: str, start_date: str, end_date: str, suffix: str = ".VN") -> Optional[pd.DataFrame]:
+    """Tải lịch sử giá từ Yahoo Finance API.
+     Args:
+        symbol: Mã cổ phiếu (ví dụ 'HPG' cho VN, 'AAPL' cho Mỹ).
+        suffix: Hậu tố sàn cho Yahoo, mặc định '.VN' (giữ nguyên hành vi VN100).
     """
     try:
         start_ts = int(pd.Timestamp(start_date).timestamp())
         end_ts = int(pd.Timestamp(end_date).timestamp()) + 86400
 
-        ticker = f"{symbol}.VN"
+        ticker = f"{symbol.replace('.', '-')}{suffix}"
         url = (
             f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}?"
             f"period1={start_ts}&period2={end_ts}&interval=1d&events=history"
@@ -204,6 +283,7 @@ def fetch_stock_history(
     start_date: str = "2022-01-01",
     end_date: str = "2026-10-23",
     source: str = "AUTO",
+    suffix: str = ".VN",
     max_retries: int = 3,
     retry_delay: float = 1.0,
 ) -> Optional[pd.DataFrame]:
@@ -236,7 +316,7 @@ def fetch_stock_history(
 
         # 2. Fallback sang Yahoo Finance (cực kỳ ổn định và đầy đủ cho VN100)
         if df is None:
-            df = _fetch_from_yahoo_finance(symbol, start_date, end_date)
+            df = _fetch_from_yahoo_finance(symbol, start_date, end_date, suffix=suffix)
 
         if df is not None and not df.empty:
             df["date"] = pd.to_datetime(df["date"])
