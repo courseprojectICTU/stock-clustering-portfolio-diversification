@@ -11,8 +11,8 @@
     "lw_shrinkage": 0.014401898004697886
   },
   "cv_grid_search": {
-    "total_configs": 42,
-    "feasible_configs": 31,
+    "total_configs": 126,
+    "feasible_configs": 86,
     "top_cv_config": {
       "corr_mode": "RMT-MP",
       "algorithm": "Consensus_Ward",
@@ -20,7 +20,107 @@
       "cv_sil_mean": 0.04134055830718907,
       "cv_delta_mean": 0.16019190429447328,
       "cv_ari_mean": 0.7137796889031425,
-      "composite_cv": 0.9209216308855156
+      "composite_cv": 0.8641792283831105
+    }
+  },
+  "voting_ensemble_diversity": {
+    "base_models": [
+      "Ward",
+      "Complete",
+      "KMeans_5D",
+      "GMM_5D",
+      "Spectral"
+    ],
+    "delta_weights_lw_k10": {
+      "Ward": 0.2038,
+      "Complete": 0.2111,
+      "KMeans_5D": 0.1874,
+      "GMM_5D": 0.2271,
+      "Spectral": 0.1706
+    },
+    "base_pairwise_ari_mean": 0.4585,
+    "base_pairwise_ari_std": 0.1253,
+    "ari_matrix": {
+      "Ward": {
+        "Ward": 1.0,
+        "Complete": 0.3303,
+        "KMeans_5D": 0.5089,
+        "GMM_5D": 0.5705,
+        "Spectral": 0.5699,
+        "HardVote": 0.6856,
+        "ConsVote": 0.6794,
+        "ConsWard": 0.7475
+      },
+      "Complete": {
+        "Ward": 0.3303,
+        "Complete": 1.0,
+        "KMeans_5D": 0.2447,
+        "GMM_5D": 0.3634,
+        "Spectral": 0.3111,
+        "HardVote": 0.3929,
+        "ConsVote": 0.3945,
+        "ConsWard": 0.3088
+      },
+      "KMeans_5D": {
+        "Ward": 0.5089,
+        "Complete": 0.2447,
+        "KMeans_5D": 1.0,
+        "GMM_5D": 0.6051,
+        "Spectral": 0.5119,
+        "HardVote": 0.6667,
+        "ConsVote": 0.7042,
+        "ConsWard": 0.588
+      },
+      "GMM_5D": {
+        "Ward": 0.5705,
+        "Complete": 0.3634,
+        "KMeans_5D": 0.6051,
+        "GMM_5D": 1.0,
+        "Spectral": 0.5688,
+        "HardVote": 0.7196,
+        "ConsVote": 0.7149,
+        "ConsWard": 0.6162
+      },
+      "Spectral": {
+        "Ward": 0.5699,
+        "Complete": 0.3111,
+        "KMeans_5D": 0.5119,
+        "GMM_5D": 0.5688,
+        "Spectral": 1.0,
+        "HardVote": 0.6761,
+        "ConsVote": 0.7215,
+        "ConsWard": 0.572
+      },
+      "HardVote": {
+        "Ward": 0.6856,
+        "Complete": 0.3929,
+        "KMeans_5D": 0.6667,
+        "GMM_5D": 0.7196,
+        "Spectral": 0.6761,
+        "HardVote": 1.0,
+        "ConsVote": 0.8089,
+        "ConsWard": 0.7151
+      },
+      "ConsVote": {
+        "Ward": 0.6794,
+        "Complete": 0.3945,
+        "KMeans_5D": 0.7042,
+        "GMM_5D": 0.7149,
+        "Spectral": 0.7215,
+        "HardVote": 0.8089,
+        "ConsVote": 1.0,
+        "ConsWard": 0.6921
+      },
+      "ConsWard": {
+        "Ward": 0.7475,
+        "Complete": 0.3088,
+        "KMeans_5D": 0.588,
+        "GMM_5D": 0.6162,
+        "Spectral": 0.572,
+        "HardVote": 0.7151,
+        "ConsVote": 0.6921,
+        "ConsWard": 1.0
+      }
     }
   },
   "ablation_table": [
@@ -121,7 +221,55 @@
       "test_delta": 0.0849
     },
     {
-      "model": "7. + Tổ hợp: Consensus Ward (Ledoit-Wolf, K=10)",
+      "model": "7. + Voting đa mô hình: Hard Vote Unif (LW, K=10)",
+      "K": 10,
+      "n_singletons": 0,
+      "max_share": 0.2653,
+      "train_sil": 0.031,
+      "train_delta": 0.1629,
+      "cv_sil_mean": 0.0244,
+      "cv_sil_std": 0.0065,
+      "cv_delta_mean": 0.1488,
+      "cv_delta_std": 0.0132,
+      "cv_ari_mean": 0.6259,
+      "cv_ari_std": 0.1297,
+      "test_sil": 0.0111,
+      "test_delta": 0.1229
+    },
+    {
+      "model": "8. + Voting đa mô hình: Cons. Vote Unif (LW, K=10)",
+      "K": 10,
+      "n_singletons": 0,
+      "max_share": 0.2449,
+      "train_sil": 0.0284,
+      "train_delta": 0.1603,
+      "cv_sil_mean": 0.0248,
+      "cv_sil_std": 0.0044,
+      "cv_delta_mean": 0.1528,
+      "cv_delta_std": 0.0141,
+      "cv_ari_mean": 0.6277,
+      "cv_ari_std": 0.1184,
+      "test_sil": 0.0081,
+      "test_delta": 0.1038
+    },
+    {
+      "model": "9. + Voting đa mô hình: Cons. Vote Wgt (LW, K=10)",
+      "K": 10,
+      "n_singletons": 0,
+      "max_share": 0.3163,
+      "train_sil": 0.0279,
+      "train_delta": 0.1634,
+      "cv_sil_mean": 0.0258,
+      "cv_sil_std": 0.0092,
+      "cv_delta_mean": 0.1548,
+      "cv_delta_std": 0.0169,
+      "cv_ari_mean": 0.5937,
+      "cv_ari_std": 0.095,
+      "test_sil": 0.0077,
+      "test_delta": 0.0987
+    },
+    {
+      "model": "10. + Tổ hợp Bagging: Consensus Ward (LW, K=10)",
       "K": 10,
       "n_singletons": 0,
       "max_share": 0.2245,
@@ -137,7 +285,7 @@
       "test_delta": 0.1142
     },
     {
-      "model": "8. Quán quân CV: Consensus Ward (RMT-MP, K=7)",
+      "model": "11. Quán quân CV: Consensus Ward (RMT-MP, K=7)",
       "K": 7,
       "n_singletons": 0,
       "max_share": 0.3061,
@@ -225,6 +373,51 @@
       "ann_vol": 0.208,
       "sharpe": 0.5556,
       "mdd": -0.1589
+    },
+    {
+      "strategy": "Mốc 3 Voting: Hard Vote LW (K=10) [Medoid+EW]",
+      "reps": "GVR,VCI,DCM,PVT,MWG,MBB,VNM,SCS,VHM,PDR",
+      "cum_ret": 0.1991,
+      "ann_ret": 0.1078,
+      "ann_vol": 0.2283,
+      "sharpe": 0.2749,
+      "mdd": -0.2257
+    },
+    {
+      "strategy": "Mốc 3 Voting: Hard Vote LW (K=10) [Medoid+InvVol]",
+      "reps": "GVR,VCI,DCM,PVT,MWG,MBB,VNM,SCS,VHM,PDR",
+      "cum_ret": 0.1947,
+      "ann_ret": 0.1055,
+      "ann_vol": 0.2172,
+      "sharpe": 0.2786,
+      "mdd": -0.2091
+    },
+    {
+      "strategy": "Mốc 3 Voting: Hard Vote LW (K=10) [Medoid+MinVar]",
+      "reps": "GVR,VCI,DCM,PVT,MWG,MBB,VNM,SCS,VHM,PDR",
+      "cum_ret": 0.0191,
+      "ann_ret": 0.0107,
+      "ann_vol": 0.2062,
+      "sharpe": -0.1662,
+      "mdd": -0.201
+    },
+    {
+      "strategy": "Mốc 3 Voting: Cons. Vote Unif LW (K=10) [Medoid+InvVol]",
+      "reps": "DCM,VCI,PC1,EVF,GVR,MBB,VNM,VHM,SCS,PDR",
+      "cum_ret": 0.174,
+      "ann_ret": 0.0946,
+      "ann_vol": 0.2236,
+      "sharpe": 0.222,
+      "mdd": -0.2015
+    },
+    {
+      "strategy": "Mốc 3 Voting: Cons. Vote Wgt LW (K=10) [Medoid+InvVol]",
+      "reps": "VCI,GVR,DCM,EVF,FPT,MBB,SCS,PDR,VHM,VNM",
+      "cum_ret": 0.0672,
+      "ann_ret": 0.0373,
+      "ann_vol": 0.2152,
+      "sharpe": -0.0357,
+      "mdd": -0.2054
     },
     {
       "strategy": "Mốc 3 CV#1: Consensus RMT-MP (K=7) [Medoid+EW]",

@@ -1,0 +1,99 @@
+symbol,sector,group,cons_vote_unif_cluster,cons_vote_wgt_cluster,hard_vote_unif_cluster,cons_ward_lw_cluster,ward_raw_m2_cluster,silhouette_cons_vote,is_medoid_cons_vote,is_medoid_cons_ward
+ANV,Thủy sản,VNMidCap,1,3,3,9,5,0.0325,False,False
+BFC,Phân bón - Hóa chất,VNMidCap,1,3,3,9,3,0.0764,False,False
+CTR,Công trình Viettel,VNMidCap,1,3,5,8,5,-0.0,False,False
+DCM,Phân bón - Hóa chất,VNMidCap,1,3,3,9,3,0.1235,True,True
+DGC,Hóa chất,VNMidCap,1,3,3,9,3,0.076,False,False
+DGW,Bán lẻ công nghệ,VNMidCap,1,3,5,8,5,-0.009,False,False
+DPM,Phân bón - Hóa chất,VNMidCap,1,3,3,9,3,0.1172,False,False
+HAH,Cảng biển - Vận tải,VNMidCap,1,3,3,9,4,0.035,False,False
+MWG,Bán lẻ,VN30,1,3,5,8,5,0.0049,False,True
+PET,Bán lẻ,VNMidCap,1,3,3,8,5,0.0063,False,False
+VHC,Thủy sản,VNMidCap,1,3,3,9,5,0.077,False,False
+BSI,Dịch vụ tài chính,VNMidCap,2,1,2,5,2,0.1809,False,False
+CTS,Dịch vụ tài chính,VNMidCap,2,1,2,5,2,0.2106,False,False
+FTS,Dịch vụ tài chính,VNMidCap,2,1,2,5,2,0.2068,False,False
+HCM,Dịch vụ tài chính,VNMidCap,2,1,2,5,2,0.2208,False,False
+HPG,Tài nguyên Cơ bản (Thép),VN30,2,1,2,5,2,0.1273,False,False
+HSG,Tài nguyên Cơ bản (Thép),VNMidCap,2,1,2,5,2,0.1749,False,False
+NKG,Tài nguyên Cơ bản (Thép),VNMidCap,2,1,2,5,2,0.1622,False,False
+SSI,Dịch vụ tài chính,VN30,2,1,2,5,2,0.2307,False,False
+VCI,Dịch vụ tài chính,VNMidCap,2,1,2,5,2,0.2366,True,True
+VIX,Dịch vụ tài chính,VNMidCap,2,1,2,7,1,0.1192,False,False
+VND,Dịch vụ tài chính,VNMidCap,2,1,2,5,2,0.1684,False,False
+BCM,Bất động sản KCN,VN30,3,5,4,10,5,-0.0329,False,False
+BVH,Khác,VN30,3,5,5,8,5,-0.03,False,False
+BWE,Nước - Môi trường,VNMidCap,3,5,5,8,5,0.0001,False,False
+CMG,Công nghệ thông tin,VNMidCap,3,5,5,8,5,-0.0384,False,False
+FPT,Công nghệ thông tin,VN30,3,5,5,8,5,-0.0253,False,False
+GAS,Dầu khí,VN30,3,5,4,10,5,0.0011,False,False
+GEG,Năng lượng tái tạo,VNMidCap,3,2,4,10,4,-0.0208,False,False
+NT2,Điện lực,VNMidCap,3,2,4,10,4,0.0407,False,False
+PC1,Xây lắp điện - Năng lượng,VNMidCap,3,2,1,10,4,-0.0426,True,True
+PLX,Dầu khí,VN30,3,2,4,10,4,-0.0214,False,False
+PNJ,Bán lẻ,VNMidCap,3,5,5,8,5,0.0028,False,False
+POW,Điện lực,VN30,3,2,4,10,4,-0.0199,False,False
+PVD,Dịch vụ Dầu khí,VNMidCap,3,2,4,10,4,-0.044,False,False
+PVT,Vận tải Dầu khí,VNMidCap,3,2,4,10,4,-0.0465,False,False
+REE,Cơ điện - Năng lượng,VNMidCap,3,5,4,10,5,-0.004,False,False
+TLG,Hàng tiêu dùng,VNMidCap,3,5,5,8,5,-0.0064,False,False
+VSH,Thủy điện,VNMidCap,3,5,5,10,5,0.0122,False,False
+BAF,Nông nghiệp - Thực phẩm,VNMidCap,4,4,8,6,7,-0.0605,False,False
+EVF,Dịch vụ tài chính,VNMidCap,4,4,1,8,7,-0.1007,True,False
+PTB,Gỗ - Đá,VNMidCap,4,4,5,8,5,-0.075,False,False
+AAA,Khác,VNMidCap,5,2,1,7,1,0.0131,False,False
+ASM,Khác,VNMidCap,5,2,1,7,1,0.0412,False,False
+CII,Hạ tầng - Bất động sản,VNMidCap,5,2,1,7,1,-0.0057,False,False
+CTD,Xây dựng,VNMidCap,5,2,1,7,5,-0.0035,False,False
+DBC,Nông nghiệp - Thực phẩm,VNMidCap,5,2,1,7,1,-0.0224,False,False
+DIG,Bất động sản,VNMidCap,5,2,1,7,1,0.0063,False,False
+DXG,Bất động sản,VNMidCap,5,2,1,7,1,-0.0216,False,False
+DXS,Khác,VNMidCap,5,2,1,7,1,0.0229,False,False
+GEX,Thiết bị điện,VNMidCap,5,2,1,7,1,-0.0452,False,False
+GVR,Cao su - Hóa chất,VN30,5,2,1,7,1,-0.0142,True,True
+HDC,Bất động sản,VNMidCap,5,2,1,7,1,0.0042,False,False
+HDG,Bất động sản,VNMidCap,5,2,1,10,4,0.0031,False,False
+HHV,Hạ tầng giao thông,VNMidCap,5,2,1,7,1,-0.0328,False,False
+KBC,Bất động sản KCN,VNMidCap,5,2,1,7,1,-0.0319,False,False
+KDH,Bất động sản,VNMidCap,5,2,1,7,1,-0.0192,False,False
+NLG,Bất động sản,VNMidCap,5,2,1,7,1,-0.0182,False,False
+PAN,Nông nghiệp,VNMidCap,5,2,1,7,1,-0.0146,False,False
+PHR,Cao su,VNMidCap,5,2,1,7,1,0.0311,False,False
+SBT,Khác,VNMidCap,5,2,1,8,7,0.0041,False,False
+SCR,Khác,VNMidCap,5,2,1,7,1,0.0184,False,False
+SZC,Bất động sản KCN,VNMidCap,5,2,1,7,1,0.0052,False,False
+TCH,Bất động sản,VNMidCap,5,2,1,7,1,-0.0194,False,False
+VGC,Vật liệu xây dựng,VNMidCap,5,2,1,7,1,0.0063,False,False
+VOS,Vận tải biển,VNMidCap,5,2,1,9,4,0.0073,False,False
+ACB,Ngân hàng,VN30,6,6,6,1,6,0.1014,False,False
+BID,Ngân hàng,VN30,6,6,6,1,6,0.0982,False,False
+CTG,Ngân hàng,VN30,6,6,6,1,6,0.1024,False,False
+HDB,Ngân hàng,VN30,6,6,6,1,6,0.08,False,False
+LPB,Ngân hàng,VNMidCap,6,6,6,1,6,0.0672,False,False
+MBB,Ngân hàng,VN30,6,6,6,1,6,0.1263,True,True
+MSB,Ngân hàng,VNMidCap,6,6,6,1,6,0.0813,False,False
+OCB,Ngân hàng,VNMidCap,6,6,6,1,6,0.0701,False,False
+SHB,Ngân hàng,VN30,6,6,6,1,6,0.0635,False,False
+STB,Ngân hàng,VN30,6,6,6,1,6,0.0579,False,False
+TCB,Ngân hàng,VN30,6,6,6,1,10,0.0674,False,False
+TPB,Ngân hàng,VN30,6,6,6,1,6,0.0635,False,False
+VIB,Ngân hàng,VN30,6,6,6,1,6,0.0426,False,False
+VPB,Ngân hàng,VN30,6,6,6,1,6,0.0563,False,False
+SAB,Đồ uống,VN30,7,10,7,4,10,-0.0061,False,False
+VCB,Ngân hàng,VN30,7,10,7,4,10,-0.0898,False,False
+VJC,Hàng không,VN30,7,10,7,4,10,0.0093,False,False
+VNM,Thực phẩm - Tiêu dùng,VN30,7,10,7,4,10,-0.0082,True,True
+MSN,Thực phẩm - Tiêu dùng,VN30,8,5,5,10,5,-0.0122,False,False
+VHM,Bất động sản,VN30,8,9,9,2,8,0.1254,True,True
+VIC,Bất động sản,VN30,8,9,9,2,8,0.1328,False,False
+VRE,Bất động sản,VN30,8,9,9,2,8,0.0403,False,False
+KDC,Thực phẩm,VNMidCap,9,7,8,3,9,-0.0317,False,False
+KOS,Khác,VNMidCap,9,7,8,3,9,-0.0428,False,False
+SCS,Dịch vụ hàng hóa,VNMidCap,9,7,8,8,10,-0.0818,True,False
+SSB,Ngân hàng,VN30,9,7,8,4,10,-0.122,False,False
+TMS,Logistics,VNMidCap,9,7,8,3,9,-0.0564,False,True
+AGG,Bất động sản,VNMidCap,10,8,10,8,7,-0.0403,False,False
+EIB,Ngân hàng,VNMidCap,10,8,10,6,7,-0.0209,False,False
+NVL,Bất động sản,VNMidCap,10,8,10,6,7,0.0252,False,True
+PDR,Bất động sản,VNMidCap,10,8,10,6,7,-0.0489,True,False
+VPI,Bất động sản,VNMidCap,10,8,9,4,10,-0.0457,False,False

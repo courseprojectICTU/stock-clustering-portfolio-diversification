@@ -21,7 +21,7 @@ Nhóm đã hoàn thành đầy đủ quy trình nghiên cứu và thực nghiệ
 \textbf{C. Giai đoạn Mốc 3 (Tuần 8 -- Tối ưu hóa, Ablation Study và Backtest Out-of-Sample):}
 \begin{enumerate}
   \item Chẩn đoán hạn chế của mô hình Mốc 2, đồng thời thực nghiệm khử nhiễu ma trận tương quan bằng RMT Marchenko--Pastur (tách 4 trị riêng tín hiệu khỏi 94 trị riêng nhiễu, giảm $\kappa$ 6,4 lần xuống $89.51$) và Ledoit--Wolf Shrinkage ($\hat{\delta} = 0.0144$).
-  \item Thực nghiệm thuật toán tổ hợp \path{Consensus Ward} và đối chứng \path{Spectral Clustering}, \path{GMM}, thực hiện Grid Search 42 cấu hình trên 15 khối Train CV và lập bảng Ablation Study thống nhất 8 mô hình (loại \path{Spectral} và \path{GMM} do quá khớp ngoài mẫu).
+  \item Thực nghiệm thuật toán tổ hợp \path{Consensus Ward}, tổ hợp đa mô hình \path{Voting / Consensus Clustering} từ 5 họ thuật toán và đối chứng \path{Spectral Clustering}, \path{GMM}, thực hiện Grid Search 126 cấu hình trên 15 khối Train CV và lập bảng Ablation Study thống nhất 11 mô hình (loại \path{Spectral} và \path{GMM} đơn lẻ do quá khớp ngoài mẫu).
   \item Thực hiện Backtest Out-of-Sample trên 447 phiên Test (2025--2026), phát hiện bẫy đảo chiều trung bình của \texttt{MaxSharpe} và khẳng định mô hình cuối \textbf{\path{Consensus Ward (Ledoit--Wolf, K=10) + Medoid}} đạt lợi suất tích lũy \textbf{$+33.07\%$}, Sharpe \textbf{$0.610$} và Max Drawdown \textbf{$-18.07\%$}, vượt trội so với VN100 Equal-Weighted ($+9.28\%$, Sharpe $0.030$) và 1.000 danh mục ngẫu nhiên Monte Carlo ($+9.87\%$, Sharpe $0.022 \pm 0.430$).
 \end{enumerate}
 

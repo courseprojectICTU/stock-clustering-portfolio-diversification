@@ -1,0 +1,102 @@
+﻿symbol,exchange,group,sector
+AAPL,US,S&P100,Công nghệ thông tin
+ABBV,US,S&P100,Chăm sóc sức khỏe
+ABT,US,S&P100,Chăm sóc sức khỏe
+ACN,US,S&P100,Công nghệ thông tin
+ADBE,US,S&P100,Công nghệ thông tin
+AMAT,US,S&P100,Công nghệ thông tin
+AMD,US,S&P100,Công nghệ thông tin
+AMGN,US,S&P100,Chăm sóc sức khỏe
+AMT,US,S&P100,Bất động sản
+AMZN,US,S&P100,Bán lẻ
+ANET,US,S&P100,Công nghệ thông tin
+AVGO,US,S&P100,Công nghệ thông tin
+AXP,US,S&P100,Dịch vụ tài chính
+BA,US,S&P100,Hàng & Dịch vụ Công nghiệp
+BAC,US,S&P100,Dịch vụ tài chính
+BKNG,US,S&P100,Bán lẻ
+BLK,US,S&P100,Dịch vụ tài chính
+BMY,US,S&P100,Chăm sóc sức khỏe
+BNY,US,S&P100,Dịch vụ tài chính
+BRK.B,US,S&P100,Dịch vụ tài chính
+C,US,S&P100,Dịch vụ tài chính
+CAT,US,S&P100,Hàng & Dịch vụ Công nghiệp
+CMCSA,US,S&P100,Truyền thông
+COF,US,S&P100,Dịch vụ tài chính
+COP,US,S&P100,Dầu khí
+COST,US,S&P100,Thực phẩm & Đồ uống
+CRM,US,S&P100,Công nghệ thông tin
+CSCO,US,S&P100,Công nghệ thông tin
+CVS,US,S&P100,Chăm sóc sức khỏe
+CVX,US,S&P100,Dầu khí
+DE,US,S&P100,Hàng & Dịch vụ Công nghiệp
+DELL,US,S&P100,Công nghệ thông tin
+DHR,US,S&P100,Chăm sóc sức khỏe
+DIS,US,S&P100,Truyền thông
+DUK,US,S&P100,Dịch vụ tiện ích
+EMR,US,S&P100,Hàng & Dịch vụ Công nghiệp
+FDX,US,S&P100,Hàng & Dịch vụ Công nghiệp
+GD,US,S&P100,Hàng & Dịch vụ Công nghiệp
+GE,US,S&P100,Hàng & Dịch vụ Công nghiệp
+GEV,US,S&P100,Hàng & Dịch vụ Công nghiệp
+GILD,US,S&P100,Chăm sóc sức khỏe
+GM,US,S&P100,Bán lẻ
+GOOG,US,S&P100,Truyền thông
+GOOGL,US,S&P100,Truyền thông
+GS,US,S&P100,Dịch vụ tài chính
+HD,US,S&P100,Bán lẻ
+IBM,US,S&P100,Công nghệ thông tin
+INTC,US,S&P100,Công nghệ thông tin
+INTU,US,S&P100,Công nghệ thông tin
+ISRG,US,S&P100,Chăm sóc sức khỏe
+JNJ,US,S&P100,Chăm sóc sức khỏe
+JPM,US,S&P100,Dịch vụ tài chính
+KO,US,S&P100,Thực phẩm & Đồ uống
+LIN,US,S&P100,Tài nguyên Cơ bản
+LLY,US,S&P100,Chăm sóc sức khỏe
+LMT,US,S&P100,Hàng & Dịch vụ Công nghiệp
+LOW,US,S&P100,Bán lẻ
+LRCX,US,S&P100,Công nghệ thông tin
+MA,US,S&P100,Dịch vụ tài chính
+MCD,US,S&P100,Bán lẻ
+MDLZ,US,S&P100,Thực phẩm & Đồ uống
+MDT,US,S&P100,Chăm sóc sức khỏe
+META,US,S&P100,Truyền thông
+MMM,US,S&P100,Hàng & Dịch vụ Công nghiệp
+MO,US,S&P100,Thực phẩm & Đồ uống
+MRK,US,S&P100,Chăm sóc sức khỏe
+MS,US,S&P100,Dịch vụ tài chính
+MSFT,US,S&P100,Công nghệ thông tin
+MU,US,S&P100,Công nghệ thông tin
+NEE,US,S&P100,Dịch vụ tiện ích
+NFLX,US,S&P100,Truyền thông
+NOW,US,S&P100,Công nghệ thông tin
+NVDA,US,S&P100,Công nghệ thông tin
+ORCL,US,S&P100,Công nghệ thông tin
+PANW,US,S&P100,Công nghệ thông tin
+PEP,US,S&P100,Thực phẩm & Đồ uống
+PFE,US,S&P100,Chăm sóc sức khỏe
+PG,US,S&P100,Thực phẩm & Đồ uống
+PLTR,US,S&P100,Công nghệ thông tin
+PM,US,S&P100,Thực phẩm & Đồ uống
+QCOM,US,S&P100,Công nghệ thông tin
+RTX,US,S&P100,Hàng & Dịch vụ Công nghiệp
+SBUX,US,S&P100,Bán lẻ
+SCHW,US,S&P100,Dịch vụ tài chính
+SNDK,US,S&P100,Công nghệ thông tin
+SO,US,S&P100,Dịch vụ tiện ích
+T,US,S&P100,Truyền thông
+TMO,US,S&P100,Chăm sóc sức khỏe
+TMUS,US,S&P100,Truyền thông
+TSLA,US,S&P100,Bán lẻ
+TXN,US,S&P100,Công nghệ thông tin
+UBER,US,S&P100,Hàng & Dịch vụ Công nghiệp
+UNH,US,S&P100,Chăm sóc sức khỏe
+UNP,US,S&P100,Hàng & Dịch vụ Công nghiệp
+UPS,US,S&P100,Hàng & Dịch vụ Công nghiệp
+USB,US,S&P100,Dịch vụ tài chính
+V,US,S&P100,Dịch vụ tài chính
+VZ,US,S&P100,Truyền thông
+WFC,US,S&P100,Dịch vụ tài chính
+WMT,US,S&P100,Thực phẩm & Đồ uống
+XOM,US,S&P100,Dầu khí
