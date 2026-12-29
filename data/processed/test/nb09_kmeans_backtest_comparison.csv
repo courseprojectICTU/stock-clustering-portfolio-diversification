@@ -1,0 +1,6 @@
+﻿Chiến lược,Số mã,Lợi suất tích lũy (%),Lợi suất năm hóa (%),Biến động năm hóa (%),Sharpe Ratio,Max Drawdown (%)
+Bottom-Up Ward Medoid (Inv-Vol),10,31.49,15.43,21.59,0.506,-19.29
+Bottom-Up Ward Medoid (EW),10,28.4,14.09,22.31,0.43,-21.12
+K-Means PCA 5D Medoid (Inv-Vol),10,-0.25,-0.14,23.88,-0.194,-27.38
+K-Means PCA 5D Medoid (EW),10,2.1,1.17,24.73,-0.135,-27.92
+Toàn thị trường VN100 (EW),98,9.28,5.0,21.13,0.024,-21.28

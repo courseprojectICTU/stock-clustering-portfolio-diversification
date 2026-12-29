@@ -1,0 +1,7 @@
+﻿Chiến lược,Số mã,Lợi suất tích lũy (%),Lợi suất năm hóa (%),Biến động năm hóa (%),Sharpe Ratio,Max Drawdown (%)
+Phân cụm Medoid (Equal-Weight),10,28.4,14.09,22.31,0.43,-21.12
+Phân cụm Medoid (Inv-Vol),10,31.49,15.43,21.59,0.506,-19.29
+Phân cụm MaxSharpe (Equal-Weight),10,-20.7,-13.08,19.48,-0.903,-35.77
+Phân cụm MaxSharpe (Inv-Vol),10,-40.95,-29.69,17.3,-1.976,-48.57
+Toàn thị trường VN100 (Equal-Weight),98,9.28,5.0,21.13,0.024,-21.28
+"Ngẫu nhiên Monte Carlo (TB 1000 lần, 10 mã)",10,9.84,4.58,23.06,0.002,-26.6

@@ -1,11 +1,11 @@
 # AGENT.md - Bộ nhớ dự án: Phân nhóm cổ phiếu phục vụ đa dạng hóa danh mục đầu tư
 
-> **Phiên bản:** 2.1  
-> **Cập nhật lần cuối:** 2026-11-27  
+> **Phiên bản:** 2.2  
+> **Cập nhật lần cuối:** 2026-12-29  
 > **Môn học:** Học máy (Machine Learning) - Học kỳ 7  
 > **Quy mô nhóm:** 2 thành viên  
 > **Thời gian thực hiện:** 2 tháng (~8 tuần)  
-> **Trạng thái:** Hoàn tất 100% thực nghiệm Mốc 3 (Notebook 09: Tối ưu hóa, Ablation Study & Backtest Out-of-Sample 2025–2026) — Sẵn sàng tích hợp Chương 6 vào Báo cáo Master XeLaTeX
+> **Trạng thái:** Hoàn tất tinh gọn & chạy sạch toàn bộ chuỗi Notebook `02` → `09` cho cả **VN100** và **SP100** (`8/8` notebooks `exit=0`), đã dọn sạch `scripts/` và dữ liệu cũ — Sẵn sàng đồng bộ lại Báo cáo LaTeX nếu cần
 
 ---
 
@@ -80,34 +80,34 @@ stock-clustering-portfolio-diversification/
 │   └── report_outline.md          # Đề cương báo cáo tiểu luận
 │
 ├── data/                          # Dữ liệu phục vụ nghiên cứu
-│   ├── raw/                       # Dữ liệu giá đóng cửa thô (CSV)
-│   ├── processed/                 # Dữ liệu sạch toàn kỳ, train/ và test/
-│   │   ├── train/                 # Dữ liệu In-Sample (2022 - 2024): giá, lợi suất, mantegna distance
-│   │   └── test/                  # Dữ liệu Out-of-Sample (2025 - 2026): giá, lợi suất backtest
-│   └── metadata/                  # Bảng tra cứu mã CP, tên cty, ngành ICB/GICS
+│   ├── raw/                       # Dữ liệu giá đóng cửa thô VN100 (CSV)
+│   ├── raw_sp100/                 # Dữ liệu giá đóng cửa thô S&P 100 (CSV)
+│   ├── processed/                 # Dữ liệu sạch VN100, train/ và test/
+│   │   ├── train/                 # Dữ liệu Train (2022–2024): giá, lợi suất, mantegna, clusters, nb06/nb07 json
+│   │   └── test/                  # Dữ liệu Test (2025–2026): giá, lợi suất, backtest, nb08/nb09 json
+│   ├── processed_sp100/           # Dữ liệu sạch S&P 100, train/ và test/ (cấu trúc tương tự)
+│   └── metadata/                  # vn100_symbols.csv, sp100_symbols.csv
 │
-├── notebooks/                     # Jupyter Notebooks nghiên cứu & trực quan hóa
-│   ├── 01_data_collection_prep.ipynb    # Thu thập 100 mã VN100 & metadata ICB
-│   ├── 02_data_preprocessing.ipynb      # Lọc VTP/NAB, khử ngày nghỉ, Forward-fill
-│   ├── 03_feature_extraction_returns.ipynb # Lợi suất logarit & kiểm định đuôi béo
-│   ├── 04_correlation_distance.ipynb    # Pearson & khoảng cách Mantegna toàn kỳ
-│   ├── 05_train_test_split.ipynb        # Phân chia Train (2022-2024) / Test (2025-2026)
-│   ├── 06_algorithm_selection_hierarchical_vs_kmeans.ipynb # Lựa chọn thuật toán: K-Means vs Phân cụm phân cấp (Quyết định 6)
-│   ├── 07_hierarchical_clustering_linkages.ipynb # So sánh 4 Linkages, Dendrogram, CCC, Quét K* (Quyết định 7 & 8)
-│   ├── 08_stability_and_sector.ipynb    # ARI theo thời gian & đối chiếu ngành ICB
-│   └── 09_portfolio_backtest.ipynb      # Danh mục đa dạng hóa & Out-of-Sample Backtest
+├── notebooks/                     # Mã nguồn thực nghiệm duy nhất (đều hỗ trợ DATASET = "VN100" | "SP100")
+│   ├── 02_data_preprocessing.ipynb      # Tiền xử lý, lọc độ bao phủ >= 90%, khử ngày nghỉ, ffill
+│   ├── 03_feature_extraction_returns.ipynb # Chuyển giá điều chỉnh -> lợi suất logarit
+│   ├── 04_train_test_split.ipynb        # Chia Train/Test theo thời gian hoặc tỷ lệ
+│   ├── 05_correlation_distance.ipynb    # Ma trận tương quan Pearson & khoảng cách Mantegna (kiểm chứng 4 tính chất)
+│   ├── 06_algorithm_selection_hierarchical_vs_kmeans.ipynb # Gộp chọn Top-Down vs Bottom-Up, 4 Linkages, Dendrogram, CCC, K*, Sorted Clustermap -> nb06_summary.json
+│   ├── 07_stability_and_sector.ipynb    # Độ ổn định liên năm (ARI) & đối chiếu phân ngành (Purity, ARI) -> nb07_stability_summary.json
+│   ├── 08_portfolio_backtest.ipynb      # Chọn đại diện Medoid/MaxSharpe, tỷ trọng EW/Inv-Vol & Backtest vs 1.000 Monte Carlo -> nb08_summary.json
+│   └── 09_kmeans_pca_comparison.ipynb   # Đối chứng K-Means trên PCA (5D & 80%) vs Bottom-Up Ward -> nb09_kmeans_summary.json
 │
-├── src/                           # Mã nguồn module tái sử dụng
+├── src/                           # Chỉ giữ mã nguồn cào dữ liệu & data_loader (đã bỏ thư mục scripts/)
 │   ├── __init__.py
-│   ├── data_loader.py             # Tải dữ liệu (yfinance / vnstock)
-│   ├── metrics.py                 # Tính log return, ma trận tương quan, distance
-│   ├── clustering.py              # Wrapper cho Agglomerative & K-Means
-│   ├── evaluation.py              # Silhouette, Cophenetic, ARI calculation
-│   └── portfolio.py               # Mô phỏng chọn danh mục & tính Sharpe/MDD
+│   ├── data_loader.py             # Tải dữ liệu (vnstock / yfinance)
+│   ├── crawl_vn100.py             # Script cào dữ liệu thô VN100
+│   └── crawl_sp100.py             # Script cào dữ liệu thô S&P 100
 │
-├── reports/                       # Báo cáo kết quả và hình ảnh xuất bản
-│   ├── figures/                   # Dendrogram, Clustermap, PCA plot, Backtest chart
-│   └── final_report.pdf           # Báo cáo tiểu luận hoàn chỉnh
+├── reports/                       # Báo cáo kết quả chạy và hình ảnh xuất bản
+│   ├── figures/                   # Toàn bộ biểu đồ PNG (hậu tố _vn100.png / _sp100.png)
+│   ├── VN100_Pipeline_Execution_Report.md
+│   └── SP100_Pipeline_Execution_Report.md
 │
 └── tests/                         # Unit tests kiểm tra tính chính xác của hàm
     ├── test_metrics.py
@@ -397,6 +397,29 @@ Tuân thủ nghiêm ngặt kỹ năng `ml-best-practices`:
      - Xuất biểu đồ mới [`09_voting_consensus_matrix.png`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/reports/figures/09_voting_consensus_matrix.png) (đồng bộ sang [`hinh_voting_consensus_matrix.png`](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/docs/report/images/hinh_voting_consensus_matrix.png)): ARI đa dạng giữa 5 mô hình cơ sở đạt `0.4585 ± 0.1253`.
      - Kết quả đối chứng: Trên Train CV tại $K=10$, `Voting_Cons` đạt `Composite CV` cao nhất (`0.6171` Raw / `0.5882` LW), và `Hard Vote Unif (LW, K=10)` đạt `Test Delta = +0.1229` cao nhất nhóm $K=10$ không Singleton, đạt Out-of-Sample `+19.47%` (`Sharpe = 0.279`, vượt VN100 `+9.28%` và Baseline `+11.33%`), nhưng vẫn thấp hơn Bagging đồng nhất `Consensus Ward (Ledoit–Wolf, K=10)` (`+33.07%`, `Sharpe = 0.610`) do ảnh hưởng từ `GMM`/`Spectral`.
   3. **Cập nhật & Kiểm định Báo cáo LaTeX (`docs/report/`):** Cập nhật Chương 6, Mở đầu, Kết luận, Tài liệu tham khảo (`fred2005`), Phụ lục B; kiểm tra văn phong `kiem_tra.py` và biên dịch lại `main.pdf`.
+
+### Phiên 13 (2026-12-28 – 2026-12-29) - Tinh gọn toàn bộ chuỗi Notebook `02` → `09`, Dọn dẹp dự án & Chạy sạch 2 bộ dữ liệu VN100 / SP100
+- **Trạng thái:** Hoàn tất 100% chuỗi thực nghiệm tinh gọn, thuần túy **Phân cụm phân cấp (`02` → `08`)** kèm nhánh đối chứng riêng **K-Means trên PCA (`09`)**, đáp ứng trọn vẹn 4/4 nhiệm vụ của [docs/detai.txt](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/docs/detai.txt). Tất cả 8 notebook đều hỗ trợ chuyển đổi linh hoạt `DATASET = "VN100" | "SP100"` và phần Markdown tổng quát (không gắn cứng số liệu theo 1 thị trường).
+- **Những thay đổi chính:**
+  1. **Tái cấu trúc & Tinh gọn chuỗi Notebook:**
+     - **Notebook 03:** Chỉ giữ chuyển đổi giá điều chỉnh sang chuỗi lợi suất logarit.
+     - **Đảo Notebook 04 ↔ 05:** `04_train_test_split.ipynb` (chia Train/Test trước, hỗ trợ chế độ `date` / `ratio`) → `05_correlation_distance.ipynb` (tính Pearson & khoảng cách Mantegna trên Train; đổi `"tiên đề"` → `"tính chất"`, bổ sung công thức Pearson & giải thích 20.000 bộ ba ngẫu nhiên).
+     - **Gộp Notebook 07 cũ vào Notebook 06:** Loại bỏ `K-Means`, chỉ giữ đối chiếu **Top-Down (`Bisecting K-Means`, `DIANA`) vs Bottom-Up (4 Linkages)**; chạy lặp 30 lần tính `ARI` thật cho cả 3 phương pháp; đổi thuật ngữ dễ hiểu (`"tất định"` → `"cố định"`, `"bẫy lột vỏ ngoại lai"` → `"hiện tượng tách mã lẻ, dồn siêu cụm"`, `"tái lập"` → `"ổn định qua các lần chạy"`); lược bỏ các chỉ số phụ (`Normalized Entropy`, `Composite Score`, `Block Sub-sampling`, `PCA 2D`, kiểm chứng Euclid ở Mục 3.1); hợp nhất biến `K_RANGE` (mặc định `range(5, 11)`, chọn trực tiếp cấu hình khả thi có Silhouette cao nhất); bổ sung công thức & giải thích ký hiệu cho `SSE`, `DIANA`, `Bottom-Up`, `ARI`, `CCC`, `Silhouette`, `Δ`; xuất `nb06_summary.json`.
+     - **Xóa Notebook 07 cũ, đánh số lại `08 → 07` và `09 → 08`:**
+       - `07_stability_and_sector.ipynb`: Bỏ `K-Means PCA`, chỉ giữ đúng **2 chỉ số cốt lõi (`ARI` và `Purity`)**, tách Cell 1 thành 3 mục rõ ràng, đổi tên cột `'Số mã ngành ưu thế'` → `'Số mã ngành trùng với ICB'`, bổ sung công thức `Purity` & `ARI`, xuất `nb07_stability_summary.json`.
+       - `08_portfolio_backtest.ipynb`: Tinh gọn theo đúng Nhiệm vụ 4b (bỏ RMT/Ledoit-Wolf/Voting/K-Means/GMM/Spectral); giữ chọn đại diện `Medoid` & `MaxSharpe`, tỷ trọng `EW` & `Inv-Vol` (in đầy đủ cả 2 bảng tỷ trọng), đối chứng `Toàn thị trường EW` và `1.000` danh mục ngẫu nhiên Monte Carlo; xuất `nb08_summary.json`.
+     - **Tạo mới `09_kmeans_pca_comparison.ipynb`:** Nhánh đối chứng riêng **K-Means trên PCA (`PCA 5D` & `PCA >= 80%`)** so sánh trực diện 1-1 với `Bottom-Up Ward` về `ARI 30 seeds`, `Silhouette`, `Δ`, `ARI liên năm`, `Purity`, `ARI vs Ngành`, và Backtest Out-of-Sample.
+  2. **Dọn dẹp mã nguồn & dữ liệu:**
+     - Xóa `36` script/cache không liên quan trong `scripts/` và `src/`.
+     - Di chuyển `crawl_vn100.py` và `crawl_sp100.py` vào `src/` (cập nhật docstring), xóa hoàn toàn thư mục `scripts/`.
+     - Dọn sạch `39` tệp/thư mục dữ liệu đã xử lý & hình ảnh cũ (`data/processed/`, `data/processed_sp100/`, `reports/figures/`), giữ nguyên dữ liệu gốc (`data/raw/`, `data/raw_sp100/`, `data/metadata/`).
+  3. **Chạy sạch toàn bộ chuỗi `02` → `09` và lập báo cáo `.md` cho cả 2 bộ dữ liệu:**
+     - **`VN100` (`8/8 exit=0`, `1m54s`):** Báo cáo tại [reports/VN100_Pipeline_Execution_Report.md](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/reports/VN100_Pipeline_Execution_Report.md).
+       - `Ward K*=10`: `ARI 30 seeds = 1.0000`, `Sil = 0.0296`, `Δ = +0.1389`, `ARI liên năm = 0.3220`, `Purity = 56.12%`.
+       - Backtest Test (`447p`): `Medoid (Inv-Vol)` đạt **`+31.49%` (`Sharpe = 0.506`, `MDD = -19.29%`)** vs `VN100 EW` (`+9.28%`, `Sharpe = 0.024`) vs `Monte Carlo 1.000` (`+9.84%`, `Sharpe = 0.002`) vs `K-Means PCA 5D Medoid (Inv-Vol)` (`-0.25%`, `Sharpe = -0.194`).
+     - **`SP100` (`8/8 exit=0`, `1m53s`):** Báo cáo tại [reports/SP100_Pipeline_Execution_Report.md](file:///d:/HocTap/HK7/H%E1%BB%8Dc%20m%C3%A1y/project/stock-clustering-portfolio-diversification/reports/SP100_Pipeline_Execution_Report.md).
+       - `Ward K*=10`: `ARI 30 seeds = 1.0000`, `Sil = 0.0824`, `Δ = +0.1927`, `ARI liên năm = 0.3796`, `Purity = 69.70%` (`4` cụm `100%`).
+       - Backtest Test (`454p`): `Medoid (Inv-Vol)` đạt **`+51.53%` (`Vol = 11.55%`, `Sharpe = 1.650`, `MDD = -9.42%`)**, `Medoid (EW)` đạt **`+55.13%` (`Sharpe = 1.586`)** vs `SP100 EW` (`+47.65%`, `Sharpe = 1.197`) vs `Monte Carlo 1.000` (`+48.08%`, `Sharpe = 0.986`).
 
 
 

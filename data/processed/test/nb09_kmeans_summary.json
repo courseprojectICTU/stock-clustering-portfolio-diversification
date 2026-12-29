@@ -1,0 +1,115 @@
+{
+  "dataset": "VN100",
+  "best_k": 10,
+  "pca_var_5d_pct": 23.21,
+  "pca_n_comp_80pct": 50,
+  "pca_var_80pct": 80.48,
+  "cluster_comparison": [
+    {
+      "Mô hình": "Bottom-Up (Ward)",
+      "K": 10,
+      "ARI (30 seeds)": 1.0,
+      "Silhouette (Mantegna)": 0.0296,
+      "ρ_intra": 0.4907,
+      "ρ_inter": 0.3518,
+      "Δ = intra-inter": 0.1389,
+      "Singletons": 0,
+      "MaxShare (%)": 21.4,
+      "Sizes": "[21, 19, 13, 10, 10, 8, 7, 4, 3, 3]"
+    },
+    {
+      "Mô hình": "K-Means (PCA 5D)",
+      "K": 10,
+      "ARI (30 seeds)": 0.7756,
+      "Silhouette (Mantegna)": 0.0273,
+      "ρ_intra": 0.4932,
+      "ρ_inter": 0.3562,
+      "Δ = intra-inter": 0.137,
+      "Singletons": 0,
+      "MaxShare (%)": 14.3,
+      "Sizes": "[14, 13, 11, 10, 10, 10, 10, 9, 7, 4]"
+    },
+    {
+      "Mô hình": "K-Means (PCA 50D - 80%)",
+      "K": 10,
+      "ARI (30 seeds)": 0.4234,
+      "Silhouette (Mantegna)": 0.0238,
+      "ρ_intra": 0.4673,
+      "ρ_inter": 0.3501,
+      "Δ = intra-inter": 0.1172,
+      "Singletons": 2,
+      "MaxShare (%)": 24.5,
+      "Sizes": "[24, 22, 19, 12, 9, 4, 3, 3, 1, 1]"
+    }
+  ],
+  "stability_sector_comparison": [
+    {
+      "Mô hình": "Bottom-Up (Ward)",
+      "ARI liên năm TB": 0.322,
+      "ARI năm vs Toàn kỳ TB": 0.4245,
+      "Overall Purity (%)": 56.12,
+      "ARI vs Ngành": 0.2895
+    },
+    {
+      "Mô hình": "K-Means (PCA 5D)",
+      "ARI liên năm TB": 0.2915,
+      "ARI năm vs Toàn kỳ TB": 0.4282,
+      "Overall Purity (%)": 55.1,
+      "ARI vs Ngành": 0.3344
+    },
+    {
+      "Mô hình": "K-Means (PCA 50D - 80%)",
+      "ARI liên năm TB": null,
+      "ARI năm vs Toàn kỳ TB": null,
+      "Overall Purity (%)": 48.98,
+      "ARI vs Ngành": 0.2618
+    }
+  ],
+  "backtest_comparison": [
+    {
+      "Chiến lược": "Bottom-Up Ward Medoid (Inv-Vol)",
+      "Số mã": 10,
+      "Lợi suất tích lũy (%)": 31.49,
+      "Lợi suất năm hóa (%)": 15.43,
+      "Biến động năm hóa (%)": 21.59,
+      "Sharpe Ratio": 0.506,
+      "Max Drawdown (%)": -19.29
+    },
+    {
+      "Chiến lược": "Bottom-Up Ward Medoid (EW)",
+      "Số mã": 10,
+      "Lợi suất tích lũy (%)": 28.4,
+      "Lợi suất năm hóa (%)": 14.09,
+      "Biến động năm hóa (%)": 22.31,
+      "Sharpe Ratio": 0.43,
+      "Max Drawdown (%)": -21.12
+    },
+    {
+      "Chiến lược": "K-Means PCA 5D Medoid (Inv-Vol)",
+      "Số mã": 10,
+      "Lợi suất tích lũy (%)": -0.25,
+      "Lợi suất năm hóa (%)": -0.14,
+      "Biến động năm hóa (%)": 23.88,
+      "Sharpe Ratio": -0.194,
+      "Max Drawdown (%)": -27.38
+    },
+    {
+      "Chiến lược": "K-Means PCA 5D Medoid (EW)",
+      "Số mã": 10,
+      "Lợi suất tích lũy (%)": 2.1,
+      "Lợi suất năm hóa (%)": 1.17,
+      "Biến động năm hóa (%)": 24.73,
+      "Sharpe Ratio": -0.135,
+      "Max Drawdown (%)": -27.92
+    },
+    {
+      "Chiến lược": "Toàn thị trường VN100 (EW)",
+      "Số mã": 98,
+      "Lợi suất tích lũy (%)": 9.28,
+      "Lợi suất năm hóa (%)": 5.0,
+      "Biến động năm hóa (%)": 21.13,
+      "Sharpe Ratio": 0.024,
+      "Max Drawdown (%)": -21.28
+    }
+  ]
+}

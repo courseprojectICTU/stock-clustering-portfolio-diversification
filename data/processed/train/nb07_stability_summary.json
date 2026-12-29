@@ -1,0 +1,27 @@
+{
+  "dataset": "VN100",
+  "best_linkage": "ward",
+  "best_k": 10,
+  "total_stocks": 98,
+  "train_sessions": 739,
+  "phases_sessions": {
+    "2022": 245,
+    "2023": 247,
+    "2024": 247
+  },
+  "temporal_stability_ari": {
+    "mean_inter_phase_ari": 0.322,
+    "std_inter_phase_ari": 0.0142,
+    "mean_phase_to_full_ari": 0.4245,
+    "per_year_to_full_ari": {
+      "2022": 0.5686,
+      "2023": 0.3623,
+      "2024": 0.3427
+    }
+  },
+  "sector_alignment": {
+    "num_sectors": 12,
+    "overall_purity": 0.5612,
+    "ari_with_sector": 0.2895
+  }
+}
