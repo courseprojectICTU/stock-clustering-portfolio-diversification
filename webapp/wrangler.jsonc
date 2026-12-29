@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "risk-ai",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-03-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "vars": {
+    "VAI_BASE_URL": "https://viettelai.vn/model-as-a-service/v1",
+    "VAI_MODEL": "VAI-1.3"
+  }
+}

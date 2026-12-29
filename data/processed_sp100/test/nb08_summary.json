@@ -1,0 +1,93 @@
+{
+  "dataset": "SP100",
+  "best_linkage": "ward",
+  "best_k": 10,
+  "train_sessions": 752,
+  "test_sessions": 454,
+  "medoid_representatives": [
+    "XOM",
+    "GD",
+    "JNJ",
+    "KO",
+    "DUK",
+    "LRCX",
+    "BKNG",
+    "MSFT",
+    "BAC",
+    "MA"
+  ],
+  "maxsharpe_representatives": [
+    "XOM",
+    "LMT",
+    "LLY",
+    "WMT",
+    "TMUS",
+    "AVGO",
+    "GE",
+    "PANW",
+    "AXP",
+    "IBM"
+  ],
+  "backtest_table": [
+    {
+      "Chiến lược": "Phân cụm Medoid (Equal-Weight)",
+      "Số mã": 10,
+      "Lợi suất tích lũy (%)": 55.13,
+      "Lợi suất năm hóa (%)": 24.37,
+      "Biến động năm hóa (%)": 12.85,
+      "Sharpe Ratio": 1.586,
+      "Max Drawdown (%)": -11.47
+    },
+    {
+      "Chiến lược": "Phân cụm Medoid (Inv-Vol)",
+      "Số mã": 10,
+      "Lợi suất tích lũy (%)": 51.53,
+      "Lợi suất năm hóa (%)": 23.07,
+      "Biến động năm hóa (%)": 11.55,
+      "Sharpe Ratio": 1.65,
+      "Max Drawdown (%)": -9.42
+    },
+    {
+      "Chiến lược": "Phân cụm MaxSharpe (Equal-Weight)",
+      "Số mã": 10,
+      "Lợi suất tích lũy (%)": 50.68,
+      "Lợi suất năm hóa (%)": 22.76,
+      "Biến động năm hóa (%)": 15.92,
+      "Sharpe Ratio": 1.178,
+      "Max Drawdown (%)": -16.77
+    },
+    {
+      "Chiến lược": "Phân cụm MaxSharpe (Inv-Vol)",
+      "Số mã": 10,
+      "Lợi suất tích lũy (%)": 44.16,
+      "Lợi suất năm hóa (%)": 20.3,
+      "Biến động năm hóa (%)": 15.15,
+      "Sharpe Ratio": 1.076,
+      "Max Drawdown (%)": -15.17
+    },
+    {
+      "Chiến lược": "Toàn thị trường SP100 (Equal-Weight)",
+      "Số mã": 99,
+      "Lợi suất tích lũy (%)": 47.65,
+      "Lợi suất năm hóa (%)": 21.63,
+      "Biến động năm hóa (%)": 14.73,
+      "Sharpe Ratio": 1.197,
+      "Max Drawdown (%)": -16.5
+    },
+    {
+      "Chiến lược": "Ngẫu nhiên Monte Carlo (TB 1000 lần, 10 mã)",
+      "Số mã": 10,
+      "Lợi suất tích lũy (%)": 48.08,
+      "Lợi suất năm hóa (%)": 21.26,
+      "Biến động năm hóa (%)": 17.47,
+      "Sharpe Ratio": 0.986,
+      "Max Drawdown (%)": -17.14
+    }
+  ],
+  "monte_carlo_1000": {
+    "sharpe_mean": 0.9856,
+    "sharpe_std": 0.4039,
+    "ann_vol_mean_pct": 17.47,
+    "cum_ret_mean_pct": 48.08
+  }
+}
